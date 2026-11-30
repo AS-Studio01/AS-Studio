@@ -1115,6 +1115,9 @@ button { font: inherit; color: inherit; }
   color: var(--muted);
   margin-bottom: 8px;
 }
+.sec-head h2 {
+  margin-bottom: 14px;
+}
 
 /* ============================================================
    AXINQ-INSPIRED UPGRADES (Marquee, Pillars, Process, Domains)
