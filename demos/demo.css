@@ -10,10 +10,12 @@
 html { -webkit-text-size-adjust: 100%; }
 
 body {
+  background: var(--bg, #fafafa);
+  color: var(--ink, #0b0f19);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 img, svg, video { display: block; max-width: 100%; }
@@ -330,30 +332,59 @@ h1 em { font-style: italic; color: var(--accent); }
   box-shadow: 0 16px 36px -16px rgba(0, 0, 0, .16);
 }
 
-/* ---------- AS Studio aligned light product aesthetic ---------- */
-body {
-  background: #f7f8fc !important;
-  color: #060b1f !important;
+/* ---------- demo top bar & accent button ---------- */
+.demo-bar {
+  background: #080a10;
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 10px clamp(18px, 5vw, 40px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
-.nav {
-  background: rgba(255, 255, 255, .9) !important;
-  border-bottom: 1px solid #e2e8f0 !important;
+.demo-bar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 12px;
+  transition: background-color 0.2s;
 }
-.brand, .nav-links a {
-  color: #060b1f !important;
+.demo-bar a:hover { background: rgba(255, 255, 255, 0.16); }
+
+.btn-accent {
+  background: var(--accent, #2563eb);
+  color: var(--accent-fg, #fff);
+  border-color: transparent;
+  box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--accent, #2563eb) 65%, transparent);
 }
-.hero h1, .sec h2, .menu-item h3, .vc-card h3, .at-card h3, .ap-card h3, .rao-card h3, .dl-card h3 {
-  color: #060b1f !important;
+.btn-accent:hover {
+  filter: brightness(1.06);
+  transform: translateY(-2px);
 }
-.hero .lead, .sec .lead, .menu-item p, .vc-card p, .at-card p, .ap-card p, .rao-card p, .dl-card p, .review-card p {
-  color: #475569 !important;
-}
-.menu-item, .vc-card, .at-card, .ap-card, .rao-card, .dl-card, .review-card {
-  background: #ffffff !important;
-  border: 1px solid #e2e8f0 !important;
-}
+
 .btn-ghost {
-  background: #ffffff !important;
-  color: #060b1f !important;
-  border-color: #cbd5e1 !important;
+  background: var(--card, #fff);
+  color: var(--ink);
+  border: 1px solid var(--line);
 }
+.btn-ghost:hover {
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.btn-sm {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 13px;
+}
+
+input, select, textarea { font-size: 16px; }
+html, body { overflow-x: clip; }

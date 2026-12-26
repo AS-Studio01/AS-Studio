@@ -82,58 +82,21 @@
   onScroll();
 
   /* ============================================================
-     4. Real-Time 3D Hero Stage (<canvas id="hero3d">)
+     4. Real-Time WebGL 3D Shaded Sculpture (<canvas id="hero3d">)
+        Lit 3D Torus Knot with Phong + Fresnel Rim Lighting +
+        Orbiting Particle Field (falls back to 2D if no WebGL)
      ============================================================ */
   var canvas = document.getElementById('hero3d');
-  if (canvas && canvas.getContext) {
-    var ctx = canvas.getContext('2d');
+  if (canvas) {
     var stage = canvas.parentElement;
-    var w = 400;
-    var h = 310;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var gl = canvas.getContext('webgl', { alpha: true, antialias: true, powerPreference: 'high-performance' })
+          || canvas.getContext('experimental-webgl', { alpha: true, antialias: true });
 
-    function resizeCanvas() {
-      var rect = stage.getBoundingClientRect();
-      w = Math.max(260, Math.round(rect.width));
-      h = Math.max(240, Math.round(rect.height));
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
-
-    /* Build icosahedron vertices & edges */
-    var t = (1 + Math.sqrt(5)) / 2;
-    var rawVerts = [
-      [-1,  t,  0], [ 1,  t,  0], [-1, -t,  0], [ 1, -t,  0],
-      [ 0, -1,  t], [ 0,  1,  t], [ 0, -1, -t], [ 0,  1, -t],
-      [ t,  0, -1], [ t,  0,  1], [-t,  0, -1], [-t,  0,  1]
-    ];
-    var verts = rawVerts.map(function (v) {
-      var len = Math.hypot(v[0], v[1], v[2]);
-      return [v[0] / len, v[1] / len, v[2] / len];
-    });
-    var edges = [
-      [0,11],[0,5],[0,1],[0,7],[0,10],
-      [1,5],[5,11],[11,10],[10,7],[7,1],
-      [3,9],[3,4],[3,2],[3,6],[3,8],
-      [4,9],[9,8],[8,6],[6,2],[2,4],
-      [1,9],[5,4],[11,2],[10,6],[7,8],
-      [9,5],[4,11],[2,10],[6,7],[8,1]
-    ];
-
-    /* Orbital package satellites */
-    var satellites = [
-      { angle: 0.4,  radius: 1.52, tiltX: 0.45, label: 'STARTER $95',  color: '#60a5fa' },
-      { angle: 2.5,  radius: 1.62, tiltX: -0.5, label: 'GROWTH $275',  color: '#c6934b' },
-      { angle: 4.6,  radius: 1.56, tiltX: 0.25, label: 'SIGNATURE $600', color: '#a78bfa' }
-    ];
-
-    var rotX = 0.35;
-    var rotY = 0.6;
-    var targetVelX = 0.0025;
-    var targetVelY = 0.0055;
+    var rotX = 0.45;
+    var rotY = 0.55;
+    var velX = 0.003;
+    var velY = 0.007;
     var dragging = false;
     var lastX = 0;
     var lastY = 0;
@@ -142,126 +105,282 @@
       dragging = true;
       lastX = e.clientX;
       lastY = e.clientY;
+      if (stage.setPointerCapture) {
+        try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+      }
     });
     window.addEventListener('pointerup', function () { dragging = false; });
+    window.addEventListener('pointercancel', function () { dragging = false; });
     stage.addEventListener('pointermove', function (e) {
       if (dragging) {
         var dx = e.clientX - lastX;
         var dy = e.clientY - lastY;
-        rotY += dx * 0.008;
-        rotX += dy * 0.008;
+        rotY += dx * 0.01;
+        rotX += dy * 0.01;
+        velY = dx * 0.0018;
+        velX = dy * 0.0018;
         lastX = e.clientX;
         lastY = e.clientY;
       } else if (finePointer) {
         var rect = stage.getBoundingClientRect();
         var nx = (e.clientX - rect.left) / rect.width - 0.5;
         var ny = (e.clientY - rect.top) / rect.height - 0.5;
-        targetVelY = 0.004 + nx * 0.014;
-        targetVelX = 0.001 + ny * 0.01;
+        velY = 0.005 + nx * 0.016;
+        velX = 0.002 + ny * 0.012;
       }
     });
 
-    function project(x, y, z, scale) {
-      var cosX = Math.cos(rotX), sinX = Math.sin(rotX);
-      var cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+    if (gl) {
+      var vsSrc =
+        'attribute vec3 aPos;' +
+        'attribute vec3 aNorm;' +
+        'uniform mat4 uMVP;' +
+        'uniform mat4 uModel;' +
+        'varying vec3 vNorm;' +
+        'varying vec3 vWorld;' +
+        'void main(){' +
+        '  vec4 wPos = uModel * vec4(aPos, 1.0);' +
+        '  vWorld = wPos.xyz;' +
+        '  vNorm = normalize(mat3(uModel) * aNorm);' +
+        '  gl_Position = uMVP * vec4(aPos, 1.0);' +
+        '}';
 
-      var y1 = y * cosX - z * sinX;
-      var z1 = y * sinX + z * cosX;
-      var x2 = x * cosY + z1 * sinY;
-      var z2 = -x * sinY + z1 * cosY;
+      var fsSrc =
+        'precision mediump float;' +
+        'varying vec3 vNorm;' +
+        'varying vec3 vWorld;' +
+        'uniform float uTime;' +
+        'void main(){' +
+        '  vec3 N = normalize(vNorm);' +
+        '  vec3 V = normalize(vec3(0.0, 0.0, 4.2) - vWorld);' +
+        '  vec3 L1 = normalize(vec3(2.4, 2.2, 3.0));' +
+        '  vec3 L2 = normalize(vec3(-2.6, -1.6, 2.0));' +
+        '  float diff1 = max(dot(N, L1), 0.0);' +
+        '  float diff2 = max(dot(N, L2), 0.0);' +
+        '  vec3 H1 = normalize(L1 + V);' +
+        '  vec3 H2 = normalize(L2 + V);' +
+        '  float spec1 = pow(max(dot(N, H1), 0.0), 36.0);' +
+        '  float spec2 = pow(max(dot(N, H2), 0.0), 24.0);' +
+        '  float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.6);' +
+        '  vec3 base = vec3(0.07, 0.10, 0.18);' +
+        '  vec3 cobalt = vec3(0.18, 0.44, 0.98);' +
+        '  vec3 gold = vec3(0.86, 0.64, 0.32);' +
+        '  vec3 violet = vec3(0.54, 0.28, 0.95);' +
+        '  vec3 col = base + cobalt * diff1 * 0.72 + gold * diff2 * 0.55;' +
+        '  col += vec3(0.95, 0.97, 1.0) * spec1 * 0.85;' +
+        '  col += gold * spec2 * 0.7;' +
+        '  col += mix(cobalt, violet, 0.5 + 0.5 * sin(uTime + vWorld.y)) * fresnel * 0.95;' +
+        '  gl_FragColor = vec4(col, 1.0);' +
+        '}';
 
-      var fov = 4.2;
-      var factor = fov / (fov - z2);
-      return {
-        x: w * 0.5 + x2 * scale * factor,
-        y: h * 0.48 + y1 * scale * factor,
-        z: z2,
-        scale: factor
-      };
-    }
+      var pVsSrc =
+        'attribute vec3 aPos;' +
+        'uniform mat4 uMVP;' +
+        'void main(){' +
+        '  gl_Position = uMVP * vec4(aPos, 1.0);' +
+        '  gl_PointSize = 2.6;' +
+        '}';
+      var pFsSrc =
+        'precision mediump float;' +
+        'void main(){' +
+        '  vec2 c = gl_PointCoord - vec2(0.5);' +
+        '  if(dot(c, c) > 0.25) discard;' +
+        '  gl_FragColor = vec4(0.82, 0.72, 0.52, 0.75);' +
+        '}';
 
-    function drawFrame() {
-      ctx.clearRect(0, 0, w, h);
-      var radius = Math.min(w, h) * 0.25;
-
-      /* Subtle core ambient glow */
-      var glow = ctx.createRadialGradient(w * 0.5, h * 0.48, 4, w * 0.5, h * 0.48, radius * 1.9);
-      glow.addColorStop(0, 'rgba(37, 99, 235, 0.22)');
-      glow.addColorStop(0.5, 'rgba(198, 147, 75, 0.08)');
-      glow.addColorStop(1, 'rgba(8, 10, 16, 0)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, w, h);
-
-      var projected = verts.map(function (v) {
-        return project(v[0], v[1], v[2], radius);
-      });
-
-      /* Draw geodesic edges depth-sorted */
-      edges.forEach(function (edge) {
-        var a = projected[edge[0]];
-        var b = projected[edge[1]];
-        var depth = (a.z + b.z) * 0.5;
-        var alpha = Math.max(0.14, Math.min(0.82, 0.42 + depth * 0.35));
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.strokeStyle = depth > 0.15
-          ? 'rgba(198, 147, 75, ' + alpha.toFixed(2) + ')'
-          : 'rgba(96, 165, 250, ' + (alpha * 0.75).toFixed(2) + ')';
-        ctx.lineWidth = depth > 0.1 ? 1.5 : 1;
-        ctx.stroke();
-      });
-
-      /* Draw vertices */
-      projected.forEach(function (p) {
-        var r = Math.max(1.8, 3 * p.scale);
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-        ctx.fillStyle = p.z > 0.1 ? '#f5d08a' : '#60a5fa';
-        ctx.fill();
-      });
-
-      /* Draw orbital ring & package satellites */
-      ctx.beginPath();
-      for (var i = 0; i <= 64; i++) {
-        var a = (i / 64) * Math.PI * 2;
-        var rx = Math.cos(a) * 1.55;
-        var ry = Math.sin(a) * 0.42;
-        var rz = Math.sin(a) * 1.55;
-        var pt = project(rx, ry, rz, radius);
-        if (i === 0) ctx.moveTo(pt.x, pt.y);
-        else ctx.lineTo(pt.x, pt.y);
+      function compileShader(type, src) {
+        var s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        return s;
       }
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      satellites.forEach(function (sat) {
-        if (!reduceMotion && !dragging) sat.angle += 0.004;
-        var sx = Math.cos(sat.angle) * sat.radius;
-        var sy = Math.sin(sat.angle) * sat.tiltX;
-        var sz = Math.sin(sat.angle) * sat.radius;
-        var sp = project(sx, sy, sz, radius);
-
-        ctx.beginPath();
-        ctx.arc(sp.x, sp.y, 4.5 * sp.scale, 0, Math.PI * 2);
-        ctx.fillStyle = sat.color;
-        ctx.fill();
-
-        ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
-        ctx.fillStyle = sp.z > -0.2 ? 'rgba(255,255,255,0.92)' : 'rgba(148,163,184,0.6)';
-        ctx.textAlign = 'center';
-        ctx.fillText(sat.label, sp.x, sp.y - 10);
-      });
-
-      if (!reduceMotion && !dragging) {
-        rotX += targetVelX;
-        rotY += targetVelY;
+      function createProg(vs, fs) {
+        var p = gl.createProgram();
+        gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vs));
+        gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fs));
+        gl.linkProgram(p);
+        return p;
       }
-      if (!reduceMotion) requestAnimationFrame(drawFrame);
-    }
 
-    drawFrame();
+      var prog = createProg(vsSrc, fsSrc);
+      var pProg = createProg(pVsSrc, pFsSrc);
+
+      /* Build high-res Torus Knot (p=2, q=3) */
+      var segU = 128, segV = 24, R = 0.92, rTube = 0.27;
+      var positions = [], normals = [], indices = [];
+
+      function knotPos(u) {
+        var p = 2, q = 3;
+        var cu = Math.cos(u), su = Math.sin(u);
+        var cq = Math.cos(q * u), sq = Math.sin(q * u);
+        var cp = Math.cos(p * u), sp = Math.sin(p * u);
+        var r = R + 0.34 * cq;
+        return [r * cp, r * sp, 0.38 * sq];
+      }
+
+      for (var i = 0; i <= segU; i++) {
+        var u = (i / segU) * Math.PI * 2;
+        var p0 = knotPos(u);
+        var p1 = knotPos(u + 0.005);
+        var tx = p1[0] - p0[0], ty = p1[1] - p0[1], tz = p1[2] - p0[2];
+        var tLen = Math.hypot(tx, ty, tz) || 1;
+        tx /= tLen; ty /= tLen; tz /= tLen;
+
+        /* Normal & Binormal via Frenet-like up reference */
+        var nx = -ty, ny = tx, nz = 0;
+        var nLen = Math.hypot(nx, ny, nz) || 1;
+        nx /= nLen; ny /= nLen;
+        var bx = ty * nz - tz * ny;
+        var by = tz * nx - tx * nz;
+        var bz = tx * ny - ty * nx;
+
+        for (var j = 0; j <= segV; j++) {
+          var v = (j / segV) * Math.PI * 2;
+          var cv = Math.cos(v), sv = Math.sin(v);
+          var vx = nx * cv + bx * sv;
+          var vy = ny * cv + by * sv;
+          var vz = nz * cv + bz * sv;
+          positions.push(p0[0] + rTube * vx, p0[1] + rTube * vy, p0[2] + rTube * vz);
+          normals.push(vx, vy, vz);
+        }
+      }
+
+      for (var i = 0; i < segU; i++) {
+        for (var j = 0; j < segV; j++) {
+          var a = i * (segV + 1) + j;
+          var b = (i + 1) * (segV + 1) + j;
+          var c = (i + 1) * (segV + 1) + (j + 1);
+          var d = i * (segV + 1) + (j + 1);
+          indices.push(a, b, d, b, c, d);
+        }
+      }
+
+      /* Particle halo */
+      var partVerts = [];
+      for (var k = 0; k < 140; k++) {
+        var phi = Math.acos(2 * Math.random() - 1);
+        var theta = Math.random() * Math.PI * 2;
+        var rad = 1.65 + Math.random() * 0.75;
+        partVerts.push(
+          rad * Math.sin(phi) * Math.cos(theta),
+          rad * Math.sin(phi) * Math.sin(theta),
+          rad * Math.cos(phi)
+        );
+      }
+
+      var posBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
+
+      var normBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(normals), gl.STATIC_DRAW);
+
+      var idxBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+
+      var partBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, partBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(partVerts), gl.STATIC_DRAW);
+
+      function matMul(a, b) {
+        var out = new Float32Array(16);
+        for (var c = 0; c < 4; c++) {
+          for (var r = 0; r < 4; r++) {
+            out[c * 4 + r] =
+              a[0 * 4 + r] * b[c * 4 + 0] +
+              a[1 * 4 + r] * b[c * 4 + 1] +
+              a[2 * 4 + r] * b[c * 4 + 2] +
+              a[3 * 4 + r] * b[c * 4 + 3];
+          }
+        }
+        return out;
+      }
+
+      function resizeGL() {
+        var rect = stage.getBoundingClientRect();
+        var cw = Math.max(260, Math.round(rect.width * dpr));
+        var ch = Math.max(240, Math.round(rect.height * dpr));
+        if (canvas.width !== cw || canvas.height !== ch) {
+          canvas.width = cw;
+          canvas.height = ch;
+        }
+        gl.viewport(0, 0, canvas.width, canvas.height);
+      }
+      resizeGL();
+      window.addEventListener('resize', resizeGL);
+
+      var startTime = performance.now();
+      function renderGL(now) {
+        var tSec = (now - startTime) * 0.001;
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.DEPTH_TEST);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+        var aspect = canvas.width / Math.max(1, canvas.height);
+        var f = 1 / Math.tan(Math.PI / 7);
+        var near = 0.1, far = 20;
+        var proj = new Float32Array([
+          f / aspect, 0, 0, 0,
+          0, f, 0, 0,
+          0, 0, (far + near) / (near - far), -1,
+          0, 0, (2 * far * near) / (near - far), 0
+        ]);
+
+        var cx = Math.cos(rotX), sx = Math.sin(rotX);
+        var cy = Math.cos(rotY), sy = Math.sin(rotY);
+        var model = new Float32Array([
+          cy, sx * sy, -cx * sy, 0,
+          0, cx, sx, 0,
+          sy, -sx * cy, cx * cy, 0,
+          0, 0, 0, 1
+        ]);
+        var view = new Float32Array([
+          1, 0, 0, 0,
+          0, 1, 0, 0,
+          0, 0, 1, 0,
+          0, 0, -4.1, 1
+        ]);
+        var mvp = matMul(proj, matMul(view, model));
+
+        /* Draw Shaded Torus Knot */
+        gl.useProgram(prog);
+        var aPos = gl.getAttribLocation(prog, 'aPos');
+        var aNorm = gl.getAttribLocation(prog, 'aNorm');
+        gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+        gl.enableVertexAttribArray(aNorm);
+        gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, 0, 0);
+        gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'uMVP'), false, mvp);
+        gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'uModel'), false, model);
+        gl.uniform1f(gl.getUniformLocation(prog, 'uTime'), tSec);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+        gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
+
+        /* Draw Orbiting Particles */
+        gl.useProgram(pProg);
+        var pPos = gl.getAttribLocation(pProg, 'aPos');
+        gl.bindBuffer(gl.ARRAY_BUFFER, partBuf);
+        gl.enableVertexAttribArray(pPos);
+        gl.vertexAttribPointer(pPos, 3, gl.FLOAT, false, 0, 0);
+        gl.uniformMatrix4fv(gl.getUniformLocation(pProg, 'uMVP'), false, mvp);
+        gl.drawArrays(gl.POINTS, 0, partVerts.length / 3);
+
+        if (!reduceMotion && !dragging) {
+          rotX += velX;
+          rotY += velY;
+          velX += (0.002 - velX) * 0.02;
+          velY += (0.006 - velY) * 0.02;
+        }
+        if (!reduceMotion) requestAnimationFrame(renderGL);
+      }
+      requestAnimationFrame(renderGL);
+    }
   }
 
   /* ============================================================

@@ -260,6 +260,23 @@ window.ASDemo = (function () {
   }
 
   document.addEventListener('click', function (e) {
+    var tab = e.target.closest('.menu-tab[data-cat]');
+    if (tab) {
+      var cat = tab.getAttribute('data-cat');
+      var group = tab.closest('.menu-tabs');
+      if (group) {
+        Array.prototype.forEach.call(group.querySelectorAll('.menu-tab'), function (b) {
+          var active = b === tab;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+      }
+      Array.prototype.forEach.call(document.querySelectorAll('.menu-item[data-cat]'), function (item) {
+        item.hidden = cat !== 'all' && item.getAttribute('data-cat') !== cat;
+      });
+      return;
+    }
+
     var btn = e.target.closest('[data-demo-toast]');
     if (btn) {
       e.preventDefault();

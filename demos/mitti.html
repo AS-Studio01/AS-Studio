@@ -215,43 +215,49 @@
         <h2>Today's Menu</h2>
         <p class="lead">Filter by category or tap to add directly to your pickup order.</p>
       </div>
+      <div class="menu-tabs" role="group" aria-label="Menu categories">
+        <button class="menu-tab is-active" type="button" data-cat="all" aria-pressed="true">All</button>
+        <button class="menu-tab" type="button" data-cat="coffee" aria-pressed="false">Coffee &amp; Chai</button>
+        <button class="menu-tab" type="button" data-cat="plates" aria-pressed="false">All-Day Plates</button>
+        <button class="menu-tab" type="button" data-cat="bakery" aria-pressed="false">Bakery</button>
+      </div>
       <div class="menu-grid" data-rv>
-        <div class="menu-item">
+        <div class="menu-item" data-cat="coffee">
           <div>
             <div class="menu-item-top"><h3>Chikmagalur Pour-Over</h3><span class="menu-price">₹240</span></div>
             <p>Washed Arabica, notes of roasted hazelnut, dark cocoa, and blood orange.</p>
           </div>
           <button class="btn btn-ghost btn-sm" type="button" data-demo-toast="Added Chikmagalur Pour-Over (₹240) to order">Add to Order</button>
         </div>
-        <div class="menu-item">
+        <div class="menu-item" data-cat="coffee">
           <div>
             <div class="menu-item-top"><h3>Cardamom Jaggery Latte</h3><span class="menu-price">₹210</span></div>
             <p>Double espresso pulled over steamed milk and organic palm jaggery.</p>
           </div>
           <button class="btn btn-ghost btn-sm" type="button" data-demo-toast="Added Cardamom Jaggery Latte (₹210) to order">Add to Order</button>
         </div>
-        <div class="menu-item">
+        <div class="menu-item" data-cat="plates">
           <div>
             <div class="menu-item-top"><h3>Avocado &amp; Chili Tartine</h3><span class="menu-price">₹340</span></div>
             <p>House-fermented sourdough, smashed avocado, toasted sesame, and lime.</p>
           </div>
           <button class="btn btn-ghost btn-sm" type="button" data-demo-toast="Added Avocado & Chili Tartine (₹340) to order">Add to Order</button>
         </div>
-        <div class="menu-item">
+        <div class="menu-item" data-cat="coffee">
           <div>
             <div class="menu-item-top"><h3>Cold Brew Tonic</h3><span class="menu-price">₹230</span></div>
             <p>18-hour steeped cold brew over artisanal tonic water and rosemary.</p>
           </div>
           <button class="btn btn-ghost btn-sm" type="button" data-demo-toast="Added Cold Brew Tonic (₹230) to order">Add to Order</button>
         </div>
-        <div class="menu-item">
+        <div class="menu-item" data-cat="bakery">
           <div>
             <div class="menu-item-top"><h3>Brown Butter Croissant</h3><span class="menu-price">₹180</span></div>
             <p>Flaky laminated pastry baked fresh at 7:30 AM every morning.</p>
           </div>
           <button class="btn btn-ghost btn-sm" type="button" data-demo-toast="Added Brown Butter Croissant (₹180) to order">Add to Order</button>
         </div>
-        <div class="menu-item">
+        <div class="menu-item" data-cat="plates">
           <div>
             <div class="menu-item-top"><h3>Shakshuka Skillet</h3><span class="menu-price">₹380</span></div>
             <p>Spiced tomato &amp; bell pepper ragù, two poached eggs, warm pita.</p>
