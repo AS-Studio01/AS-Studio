@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AS Studio | Calm, fast websites for independent businesses</title>
 <meta name="description" content="AS Studio builds calm, fast, mobile-first websites for independent businesses. Three fixed-price packages from $95. Hand-coded. You own everything.">
-<meta name="theme-color" content="#080a10">
+<meta name="theme-color" content="#060911">
 <link rel="canonical" href="https://as-studio-delta.vercel.app/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 
@@ -25,8 +25,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="/css/site.css?v=6">
-<script src="/js/boot.js?v=6"></script>
+<link rel="stylesheet" href="/css/site.css?v=7">
+<script src="/js/boot.js?v=7"></script>
 
 <script type="application/ld+json">
 {
@@ -54,6 +54,19 @@
 </head>
 <body>
 
+<canvas class="webgl-bg" id="webgl-bg" aria-hidden="true"></canvas>
+
+<div class="hud-frame" aria-hidden="false">
+  <div class="hud-corner hud-bl">
+    <span id="hudChapter">01 // HERO</span>
+    <span>·</span>
+    <b id="hudPct">00%</b>
+  </div>
+  <div class="hud-corner hud-br">
+    <button class="hud-btn" id="audioBtn" type="button" aria-pressed="false" data-scramble>SOUND: OFF</button>
+  </div>
+</div>
+
 <a class="skip" href="#main">Skip to content</a>
 
 <div class="announce" id="announce" role="status"></div>
@@ -62,21 +75,21 @@
   <div class="wrap nav-in">
     <a href="/" class="brand" aria-label="AS Studio — home">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M5 20V11a7 7 0 0 1 14 0v9" stroke="#080a10" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M5 20V11a7 7 0 0 1 14 0v9" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
         <path d="M9 20v-8a3 3 0 0 1 6 0v8z" fill="#c6934b"/>
       </svg>
       AS Studio
     </a>
     <nav class="nav-links" id="navLinks" aria-label="Main">
-      <a href="/" aria-current="page">Home</a>
-      <a href="/packages">Packages</a>
-      <a href="/work">Work</a>
-      <a href="/about">About</a>
-      <a href="/#faq">FAQ</a>
-      <a href="/contact">Contact</a>
+      <a href="/" aria-current="page" data-scramble>Home</a>
+      <a href="/packages" data-scramble>Packages</a>
+      <a href="/work" data-scramble>Work</a>
+      <a href="/about" data-scramble>About</a>
+      <a href="/#faq" data-scramble>FAQ</a>
+      <a href="/contact" data-scramble>Contact</a>
     </nav>
     <div class="nav-cta">
-      <a class="btn btn-dark btn-sm" data-magnetic href="#packages">See packages</a>
+      <a class="btn btn-light btn-sm" data-magnetic href="#packages">See packages</a>
       <button class="menu-btn" id="menuBtn" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
         <span aria-hidden="true"></span>
       </button>
@@ -86,7 +99,7 @@
 
 <main id="main">
 
-  <!-- ================= HERO ================= -->
+  <!-- ================= FULL-BLEED 3D HERO ================= -->
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
@@ -97,7 +110,7 @@
           custom web applications for independent businesses. Hand-coded, mobile-first, and 100% yours to own.
         </p>
         <div class="hero-actions">
-          <a class="btn btn-dark" data-magnetic href="/work">
+          <a class="btn btn-light" data-magnetic href="/work">
             Explore Our Work
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>
@@ -110,23 +123,39 @@
         </ul>
       </div>
 
-      <div class="console" data-tilt>
-        <div class="console-head">
-          <span>AS Studio · WebGL 3D Stage</span>
-          <span class="dotrow" aria-hidden="true"><i></i><i></i><i></i></span>
+      <aside class="hero-telemetry" data-tilt aria-label="Package overview">
+        <div class="tele-head">
+          <span data-scramble>SYS // PACKAGES</span>
+          <span>3 TIERS</span>
         </div>
-        <div class="console-stage">
-          <canvas id="hero3d" aria-label="Interactive 3D AS Studio WebGL sculpture"></canvas>
-          <div class="stage-overlay">
-            <span class="stage-chip">Drag to orbit · <b>WebGL 3D</b></span>
-            <span class="stage-chip">From <b>$95</b></span>
-          </div>
+        <div class="tele-list">
+          <a class="tele-row" href="#packages">
+            <div>
+              <strong>Starter</strong>
+              <small>1 page · 3 days</small>
+            </div>
+            <span class="tele-price" data-price="starter">$95</span>
+          </a>
+          <a class="tele-row" href="#packages">
+            <div>
+              <strong>Growth</strong>
+              <small>3 pages · 5 days · Popular</small>
+            </div>
+            <span class="tele-price" data-price="growth">$275</span>
+          </a>
+          <a class="tele-row" href="#packages">
+            <div>
+              <strong>Signature</strong>
+              <small>6 pages · 7 days · Bespoke</small>
+            </div>
+            <span class="tele-price" data-price="signature">$600</span>
+          </a>
         </div>
-        <div class="console-foot">
-          <span>Fixed price · Fixed timeline</span>
-          <span><b>3</b> packages</span>
+        <div class="tele-foot">
+          <span>Fixed scope · Zero rent</span>
+          <span>100% Ownership</span>
         </div>
-      </div>
+      </aside>
     </div>
   </section>
 
@@ -153,10 +182,10 @@
   </div>
 
   <!-- ================= PRODUCT MINDSET ================= -->
-  <section class="sec sec-white" id="company">
+  <section class="sec sec-glass" id="company">
     <div class="wrap">
       <div class="sec-head">
-        <span class="sec-label">Our Approach</span>
+        <span class="sec-label" data-scramble>02 // Our Approach</span>
         <h2>Technology with a <span class="serif-italic">product</span> mindset.</h2>
         <p class="lead">
           A website is your front door. Visitors decide in seconds whether to step through.
@@ -184,12 +213,12 @@
   </section>
 
   <!-- ================= DARK CONCEPT SHOWCASE ================= -->
-  <section class="sec" id="work">
+  <section class="sec sec-dark" id="work">
     <div class="wrap">
       <div class="showcase-shell">
         <div class="showcase-grid">
           <div>
-            <span class="pill pill-dark"><i aria-hidden="true"></i><span>Live Concept Demos</span></span>
+            <span class="pill pill-dark"><i aria-hidden="true"></i><span data-scramble>03 // Live Concept Demos</span></span>
             <h2>See what each <span class="serif-italic">package</span> builds.</h2>
             <p class="showcase-sub">
               Interactive concept websites built by AS Studio across industries. Select a demo to inspect its architecture, or browse all six on your phone.
@@ -300,7 +329,7 @@
   <section class="sec sec-white" id="services">
     <div class="wrap">
       <div class="sec-head">
-        <span class="sec-label">Build With Us</span>
+        <span class="sec-label" data-scramble>04 // Build With Us</span>
         <h2>Got something to build? We take it <span class="serif-italic">end to end</span>.</h2>
         <p class="lead">
           From initial structure and copywriting to responsive engineering, QA, and live deployment — handled by one accountable studio.
@@ -342,10 +371,10 @@
   </section>
 
   <!-- ================= APPLICATIONS ================= -->
-  <section class="sec" id="applications">
+  <section class="sec sec-dark" id="applications">
     <div class="wrap">
       <div class="sec-head">
-        <span class="sec-label">Applications</span>
+        <span class="sec-label" data-scramble>05 // Applications</span>
         <h2>Technology applied to real-world <span class="serif-italic">ecosystems</span>.</h2>
         <p class="lead">Select a domain to see how we structure it.</p>
       </div>
@@ -419,10 +448,10 @@
   </section>
 
   <!-- ================= PACKAGES ================= -->
-  <section class="sec sec-white" id="packages">
+  <section class="sec sec-glass" id="packages">
     <div class="wrap">
       <div class="sec-head">
-        <span class="sec-label">Packages &amp; investment</span>
+        <span class="sec-label" data-scramble>06 // Packages &amp; investment</span>
         <h2>Three sizes. <span class="serif-italic">One</span> standard.</h2>
         <p class="lead">
           Every package is built phone-first, tuned for sub-second speed, and handed over with
@@ -494,10 +523,10 @@
   </section>
 
   <!-- ================= PROCESS ================= -->
-  <section class="sec" id="process">
+  <section class="sec sec-dark" id="process">
     <div class="wrap">
       <div class="sec-head">
-        <span class="sec-label">Workflow</span>
+        <span class="sec-label" data-scramble>07 // Workflow</span>
         <h2>Clear milestones. <span class="serif-italic">Zero</span> guesswork.</h2>
         <p class="lead">How an initial conversation becomes a published, high-performing website — without delays or scope confusion.</p>
       </div>
@@ -567,7 +596,7 @@
   </section>
 
   <!-- ================= CTA ================= -->
-  <section class="sec" id="contact">
+  <section class="sec sec-dark" id="contact">
     <div class="wrap">
       <div class="cta">
         <span class="pill" data-status-pill data-status="open"><i aria-hidden="true"></i><span>Accepting 2 new projects this month</span></span>
@@ -632,7 +661,7 @@
   </div>
 </footer>
 
-<script src="/js/site.js?v=6"></script>
+<script src="/js/site.js?v=7"></script>
 
 </body>
 </html>

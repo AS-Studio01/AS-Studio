@@ -1,6 +1,7 @@
 /**
- * AS Studio — Awwwards 3D & Kinetic Engine (v5)
- * Zero dependencies, CSP-safe ('self'), zero opacity:0 traps.
+ * AS Studio — Igloo-Inspired Awwwards 3D & Kinetic Engine (v7)
+ * Full-bleed scroll-driven WebGL world, text-scramble, HUD telemetry,
+ * optional Web Audio synth, 3D card tilt, and magnetic buttons.
  */
 (function () {
   'use strict';
@@ -43,11 +44,14 @@
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
   /* ============================================================
-     3. Header scroll state, progress hairline & back-to-top
+     3. Header scroll state, progress hairline, HUD & back-to-top
      ============================================================ */
   var nav = document.querySelector('.nav');
+  var hudChapter = document.getElementById('hudChapter');
+  var hudPct = document.getElementById('hudPct');
   var progressBar = null;
   var toTopBtn = null;
+  var scrollRatio = 0;
 
   if (!reduceMotion && document.body) {
     progressBar = document.createElement('div');
@@ -68,67 +72,61 @@
     document.body.appendChild(toTopBtn);
   }
 
+  var chapters = [
+    { id: 'company',      label: '02 // APPROACH' },
+    { id: 'work',         label: '03 // SHOWCASE' },
+    { id: 'services',     label: '04 // SERVICES' },
+    { id: 'applications', label: '05 // ECOSYSTEMS' },
+    { id: 'packages',     label: '06 // PACKAGES' },
+    { id: 'process',      label: '07 // WORKFLOW' },
+    { id: 'contact',      label: '08 // BRIEF' }
+  ];
+
   function onScroll() {
     var y = window.scrollY || window.pageYOffset || 0;
     if (nav) nav.classList.toggle('scrolled', y > 12);
     if (toTopBtn) toTopBtn.classList.toggle('show', y > 420);
+
+    var docH = document.documentElement.scrollHeight - window.innerHeight;
+    scrollRatio = docH > 0 ? Math.min(Math.max(y / docH, 0), 1) : 0;
+
     if (progressBar) {
-      var docH = document.documentElement.scrollHeight - window.innerHeight;
-      var ratio = docH > 0 ? Math.min(Math.max(y / docH, 0), 1) : 0;
-      progressBar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+      progressBar.style.transform = 'scaleX(' + scrollRatio.toFixed(4) + ')';
+    }
+    if (hudPct) {
+      hudPct.textContent = String(Math.round(scrollRatio * 100)).padStart(2, '0') + '%';
+    }
+    if (hudChapter) {
+      var activeLabel = '01 // HERO';
+      var mid = y + window.innerHeight * 0.4;
+      for (var i = 0; i < chapters.length; i++) {
+        var el = document.getElementById(chapters[i].id);
+        if (el && el.offsetTop <= mid) activeLabel = chapters[i].label;
+      }
+      hudChapter.textContent = activeLabel;
     }
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
   /* ============================================================
-     4. Real-Time WebGL 3D Shaded Sculpture (<canvas id="hero3d">)
-        Lit 3D Torus Knot with Phong + Fresnel Rim Lighting +
-        Orbiting Particle Field (falls back to 2D if no WebGL)
+     4. Full-Bleed Scroll-Driven WebGL 3D World (<canvas id="webgl-bg">)
+        Crystalline Faceted Torus-Knot + 320-Particle Vortex
      ============================================================ */
-  var canvas = document.getElementById('hero3d');
-  if (canvas) {
-    var stage = canvas.parentElement;
+  var bgCanvas = document.getElementById('webgl-bg');
+  if (bgCanvas) {
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var gl = canvas.getContext('webgl', { alpha: true, antialias: true, powerPreference: 'high-performance' })
-          || canvas.getContext('experimental-webgl', { alpha: true, antialias: true });
+    var gl = bgCanvas.getContext('webgl', { alpha: true, antialias: true, powerPreference: 'high-performance' })
+          || bgCanvas.getContext('experimental-webgl', { alpha: true, antialias: true });
 
-    var rotX = 0.45;
-    var rotY = 0.55;
-    var velX = 0.003;
-    var velY = 0.007;
-    var dragging = false;
-    var lastX = 0;
-    var lastY = 0;
-
-    stage.addEventListener('pointerdown', function (e) {
-      dragging = true;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      if (stage.setPointerCapture) {
-        try { stage.setPointerCapture(e.pointerId); } catch (_) {}
-      }
-    });
-    window.addEventListener('pointerup', function () { dragging = false; });
-    window.addEventListener('pointercancel', function () { dragging = false; });
-    stage.addEventListener('pointermove', function (e) {
-      if (dragging) {
-        var dx = e.clientX - lastX;
-        var dy = e.clientY - lastY;
-        rotY += dx * 0.01;
-        rotX += dy * 0.01;
-        velY = dx * 0.0018;
-        velX = dy * 0.0018;
-        lastX = e.clientX;
-        lastY = e.clientY;
-      } else if (finePointer) {
-        var rect = stage.getBoundingClientRect();
-        var nx = (e.clientX - rect.left) / rect.width - 0.5;
-        var ny = (e.clientY - rect.top) / rect.height - 0.5;
-        velY = 0.005 + nx * 0.016;
-        velX = 0.002 + ny * 0.012;
-      }
-    });
+    var ptrX = 0, ptrY = 0;
+    var camX = 0, camY = 0;
+    if (finePointer) {
+      window.addEventListener('pointermove', function (e) {
+        ptrX = (e.clientX / window.innerWidth - 0.5) * 2;
+        ptrY = (e.clientY / window.innerHeight - 0.5) * 2;
+      }, { passive: true });
+    }
 
     if (gl) {
       var vsSrc =
@@ -150,86 +148,85 @@
         'varying vec3 vNorm;' +
         'varying vec3 vWorld;' +
         'uniform float uTime;' +
+        'uniform float uScroll;' +
         'void main(){' +
         '  vec3 N = normalize(vNorm);' +
-        '  vec3 V = normalize(vec3(0.0, 0.0, 4.2) - vWorld);' +
-        '  vec3 L1 = normalize(vec3(2.4, 2.2, 3.0));' +
-        '  vec3 L2 = normalize(vec3(-2.6, -1.6, 2.0));' +
+        '  vec3 V = normalize(vec3(0.0, 0.0, 4.8) - vWorld);' +
+        '  vec3 L1 = normalize(vec3(2.2, 2.5, 3.0));' +
+        '  vec3 L2 = normalize(vec3(-2.6, -1.8, 2.2));' +
         '  float diff1 = max(dot(N, L1), 0.0);' +
         '  float diff2 = max(dot(N, L2), 0.0);' +
         '  vec3 H1 = normalize(L1 + V);' +
         '  vec3 H2 = normalize(L2 + V);' +
-        '  float spec1 = pow(max(dot(N, H1), 0.0), 36.0);' +
-        '  float spec2 = pow(max(dot(N, H2), 0.0), 24.0);' +
-        '  float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.6);' +
-        '  vec3 base = vec3(0.07, 0.10, 0.18);' +
-        '  vec3 cobalt = vec3(0.18, 0.44, 0.98);' +
-        '  vec3 gold = vec3(0.86, 0.64, 0.32);' +
-        '  vec3 violet = vec3(0.54, 0.28, 0.95);' +
-        '  vec3 col = base + cobalt * diff1 * 0.72 + gold * diff2 * 0.55;' +
-        '  col += vec3(0.95, 0.97, 1.0) * spec1 * 0.85;' +
-        '  col += gold * spec2 * 0.7;' +
-        '  col += mix(cobalt, violet, 0.5 + 0.5 * sin(uTime + vWorld.y)) * fresnel * 0.95;' +
-        '  gl_FragColor = vec4(col, 1.0);' +
+        '  float spec1 = pow(max(dot(N, H1), 0.0), 42.0);' +
+        '  float spec2 = pow(max(dot(N, H2), 0.0), 26.0);' +
+        '  float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.4);' +
+        '  vec3 base = vec3(0.05, 0.08, 0.15);' +
+        '  vec3 ice = vec3(0.22, 0.74, 0.97);' +
+        '  vec3 cobalt = vec3(0.18, 0.42, 0.98);' +
+        '  vec3 gold = vec3(0.84, 0.62, 0.30);' +
+        '  vec3 col = base + mix(cobalt, ice, 0.45) * diff1 * 0.65 + gold * diff2 * 0.48;' +
+        '  col += vec3(0.95, 0.98, 1.0) * spec1 * 0.85;' +
+        '  col += gold * spec2 * 0.65;' +
+        '  col += mix(ice, gold, 0.35 + 0.35 * sin(uTime * 0.7 + uScroll * 4.0)) * fresnel * 0.95;' +
+        '  gl_FragColor = vec4(col, 0.92);' +
         '}';
 
       var pVsSrc =
         'attribute vec3 aPos;' +
         'uniform mat4 uMVP;' +
+        'uniform float uSize;' +
         'void main(){' +
         '  gl_Position = uMVP * vec4(aPos, 1.0);' +
-        '  gl_PointSize = 2.6;' +
+        '  gl_PointSize = uSize;' +
         '}';
       var pFsSrc =
         'precision mediump float;' +
         'void main(){' +
         '  vec2 c = gl_PointCoord - vec2(0.5);' +
         '  if(dot(c, c) > 0.25) discard;' +
-        '  gl_FragColor = vec4(0.82, 0.72, 0.52, 0.75);' +
+        '  gl_FragColor = vec4(0.58, 0.82, 0.98, 0.65);' +
         '}';
 
-      function compileShader(type, src) {
+      function compile(type, src) {
         var s = gl.createShader(type);
         gl.shaderSource(s, src);
         gl.compileShader(s);
         return s;
       }
-      function createProg(vs, fs) {
+      function link(vs, fs) {
         var p = gl.createProgram();
-        gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vs));
-        gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fs));
+        gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
+        gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
         gl.linkProgram(p);
         return p;
       }
 
-      var prog = createProg(vsSrc, fsSrc);
-      var pProg = createProg(pVsSrc, pFsSrc);
+      var prog = link(vsSrc, fsSrc);
+      var pProg = link(pVsSrc, pFsSrc);
 
-      /* Build high-res Torus Knot (p=2, q=3) */
-      var segU = 128, segV = 24, R = 0.92, rTube = 0.27;
+      /* Crystalline Torus Knot (p=3, q=4) */
+      var segU = 140, segV = 12, R = 1.05, rTube = 0.22;
       var positions = [], normals = [], indices = [];
 
-      function knotPos(u) {
-        var p = 2, q = 3;
-        var cu = Math.cos(u), su = Math.sin(u);
+      function knot(u) {
+        var p = 3, q = 4;
         var cq = Math.cos(q * u), sq = Math.sin(q * u);
         var cp = Math.cos(p * u), sp = Math.sin(p * u);
-        var r = R + 0.34 * cq;
+        var r = R + 0.32 * cq;
         return [r * cp, r * sp, 0.38 * sq];
       }
 
       for (var i = 0; i <= segU; i++) {
         var u = (i / segU) * Math.PI * 2;
-        var p0 = knotPos(u);
-        var p1 = knotPos(u + 0.005);
+        var p0 = knot(u);
+        var p1 = knot(u + 0.005);
         var tx = p1[0] - p0[0], ty = p1[1] - p0[1], tz = p1[2] - p0[2];
-        var tLen = Math.hypot(tx, ty, tz) || 1;
-        tx /= tLen; ty /= tLen; tz /= tLen;
-
-        /* Normal & Binormal via Frenet-like up reference */
+        var tl = Math.hypot(tx, ty, tz) || 1;
+        tx /= tl; ty /= tl; tz /= tl;
         var nx = -ty, ny = tx, nz = 0;
-        var nLen = Math.hypot(nx, ny, nz) || 1;
-        nx /= nLen; ny /= nLen;
+        var nl = Math.hypot(nx, ny, nz) || 1;
+        nx /= nl; ny /= nl;
         var bx = ty * nz - tz * ny;
         var by = tz * nx - tx * nz;
         var bz = tx * ny - ty * nx;
@@ -255,12 +252,13 @@
         }
       }
 
-      /* Particle halo */
+      /* 320-Particle Atmospheric Vortex */
+      var pCount = 320;
       var partVerts = [];
-      for (var k = 0; k < 140; k++) {
+      for (var k = 0; k < pCount; k++) {
         var phi = Math.acos(2 * Math.random() - 1);
         var theta = Math.random() * Math.PI * 2;
-        var rad = 1.65 + Math.random() * 0.75;
+        var rad = 1.8 + Math.random() * 2.6;
         partVerts.push(
           rad * Math.sin(phi) * Math.cos(theta),
           rad * Math.sin(phi) * Math.sin(theta),
@@ -298,31 +296,33 @@
         return out;
       }
 
-      function resizeGL() {
-        var rect = stage.getBoundingClientRect();
-        var cw = Math.max(260, Math.round(rect.width * dpr));
-        var ch = Math.max(240, Math.round(rect.height * dpr));
-        if (canvas.width !== cw || canvas.height !== ch) {
-          canvas.width = cw;
-          canvas.height = ch;
+      function resizeBG() {
+        var cw = Math.max(320, Math.round(window.innerWidth * dpr));
+        var ch = Math.max(320, Math.round(window.innerHeight * dpr));
+        if (bgCanvas.width !== cw || bgCanvas.height !== ch) {
+          bgCanvas.width = cw;
+          bgCanvas.height = ch;
         }
-        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.viewport(0, 0, bgCanvas.width, bgCanvas.height);
       }
-      resizeGL();
-      window.addEventListener('resize', resizeGL);
+      resizeBG();
+      window.addEventListener('resize', resizeBG);
 
-      var startTime = performance.now();
-      function renderGL(now) {
-        var tSec = (now - startTime) * 0.001;
+      var t0 = performance.now();
+      function renderBG(now) {
+        var tSec = (now - t0) * 0.001;
+        camX += (ptrX * 0.35 - camX) * 0.05;
+        camY += (-ptrY * 0.25 - camY) * 0.05;
+
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         gl.enable(gl.DEPTH_TEST);
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
-        var aspect = canvas.width / Math.max(1, canvas.height);
-        var f = 1 / Math.tan(Math.PI / 7);
-        var near = 0.1, far = 20;
+        var aspect = bgCanvas.width / Math.max(1, bgCanvas.height);
+        var f = 1 / Math.tan(Math.PI / 6.5);
+        var near = 0.1, far = 30;
         var proj = new Float32Array([
           f / aspect, 0, 0, 0,
           0, f, 0, 0,
@@ -330,23 +330,28 @@
           0, 0, (2 * far * near) / (near - far), 0
         ]);
 
-        var cx = Math.cos(rotX), sx = Math.sin(rotX);
-        var cy = Math.cos(rotY), sy = Math.sin(rotY);
+        /* Scroll drives 3D rotation, depth zoom, and lateral sweep */
+        var rx = 0.4 + tSec * 0.16 + scrollRatio * 3.4;
+        var ry = 0.6 + tSec * 0.22 + scrollRatio * 5.2;
+        var cx = Math.cos(rx), sx = Math.sin(rx);
+        var cy = Math.cos(ry), sy = Math.sin(ry);
+        var shiftX = (aspect > 1 ? 0.85 : 0.0) * (1 - scrollRatio * 1.4);
+        var camZ = -4.2 - Math.sin(scrollRatio * Math.PI) * 0.9;
+
         var model = new Float32Array([
           cy, sx * sy, -cx * sy, 0,
           0, cx, sx, 0,
           sy, -sx * cy, cx * cy, 0,
-          0, 0, 0, 1
+          shiftX, 0, 0, 1
         ]);
         var view = new Float32Array([
           1, 0, 0, 0,
           0, 1, 0, 0,
           0, 0, 1, 0,
-          0, 0, -4.1, 1
+          -camX, -camY, camZ, 1
         ]);
         var mvp = matMul(proj, matMul(view, model));
 
-        /* Draw Shaded Torus Knot */
         gl.useProgram(prog);
         var aPos = gl.getAttribLocation(prog, 'aPos');
         var aNorm = gl.getAttribLocation(prog, 'aNorm');
@@ -359,36 +364,99 @@
         gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'uMVP'), false, mvp);
         gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'uModel'), false, model);
         gl.uniform1f(gl.getUniformLocation(prog, 'uTime'), tSec);
+        gl.uniform1f(gl.getUniformLocation(prog, 'uScroll'), scrollRatio);
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
         gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
 
-        /* Draw Orbiting Particles */
+        /* Particle Vortex */
         gl.useProgram(pProg);
         var pPos = gl.getAttribLocation(pProg, 'aPos');
         gl.bindBuffer(gl.ARRAY_BUFFER, partBuf);
         gl.enableVertexAttribArray(pPos);
         gl.vertexAttribPointer(pPos, 3, gl.FLOAT, false, 0, 0);
         gl.uniformMatrix4fv(gl.getUniformLocation(pProg, 'uMVP'), false, mvp);
-        gl.drawArrays(gl.POINTS, 0, partVerts.length / 3);
+        gl.uniform1f(gl.getUniformLocation(pProg, 'uSize'), 2.4 * dpr);
+        gl.drawArrays(gl.POINTS, 0, pCount);
 
-        if (!reduceMotion && !dragging) {
-          rotX += velX;
-          rotY += velY;
-          velX += (0.002 - velX) * 0.02;
-          velY += (0.006 - velY) * 0.02;
-        }
-        if (!reduceMotion) requestAnimationFrame(renderGL);
+        if (!reduceMotion) requestAnimationFrame(renderBG);
       }
-      requestAnimationFrame(renderGL);
+      requestAnimationFrame(renderBG);
     }
   }
 
   /* ============================================================
-     5. 3D Perspective Tilt + Specular Spotlight ([data-tilt])
+     5. Igloo-Style Text Scramble ([data-scramble])
+     ============================================================ */
+  if (!reduceMotion) {
+    var glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/+-';
+    var scrambleEls = document.querySelectorAll('[data-scramble]');
+
+    function runScramble(el) {
+      var orig = el.getAttribute('data-orig') || el.textContent;
+      el.setAttribute('data-orig', orig);
+      if (el._scrTimer) clearInterval(el._scrTimer);
+      var iter = 0;
+      el._scrTimer = setInterval(function () {
+        var out = '';
+        for (var i = 0; i < orig.length; i++) {
+          if (orig[i] === ' ' || i < iter) out += orig[i];
+          else out += glyphs[Math.floor(Math.random() * glyphs.length)];
+        }
+        el.textContent = out;
+        iter += 0.65;
+        if (iter >= orig.length) {
+          clearInterval(el._scrTimer);
+          el.textContent = orig;
+        }
+      }, 28);
+    }
+
+    scrambleEls.forEach(function (el) {
+      el.addEventListener('pointerenter', function () { runScramble(el); });
+    });
+  }
+
+  /* ============================================================
+     6. Optional Ambient Web Audio Synth Toggle (#audioBtn)
+     ============================================================ */
+  var audioBtn = document.getElementById('audioBtn');
+  if (audioBtn && (window.AudioContext || window.webkitAudioContext)) {
+    var actx = null;
+    var masterGain = null;
+    var isPlaying = false;
+
+    audioBtn.addEventListener('click', function () {
+      if (!actx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        actx = new AC();
+        masterGain = actx.createGain();
+        masterGain.gain.value = 0.0001;
+        masterGain.connect(actx.destination);
+
+        [110, 164.81, 220, 329.63].forEach(function (freq) {
+          var osc = actx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          var g = actx.createGain();
+          g.gain.value = 0.025;
+          osc.connect(g);
+          g.connect(masterGain);
+          osc.start();
+        });
+      }
+      if (actx.state === 'suspended') actx.resume();
+      isPlaying = !isPlaying;
+      masterGain.gain.setTargetAtTime(isPlaying ? 0.35 : 0.0001, actx.currentTime, 0.25);
+      audioBtn.setAttribute('aria-pressed', String(isPlaying));
+      audioBtn.textContent = isPlaying ? 'SOUND: ON' : 'SOUND: OFF';
+    });
+  }
+
+  /* ============================================================
+     7. 3D Perspective Tilt + Magnetic Buttons + Cursor Halo
      ============================================================ */
   if (finePointer && !reduceMotion) {
-    var tiltCards = document.querySelectorAll('[data-tilt]');
-    tiltCards.forEach(function (card) {
+    document.querySelectorAll('[data-tilt]').forEach(function (card) {
       card.addEventListener('pointermove', function (e) {
         var rect = card.getBoundingClientRect();
         var x = e.clientX - rect.left;
@@ -405,9 +473,7 @@
       });
     });
 
-    /* Magnetic Buttons */
-    var magBtns = document.querySelectorAll('[data-magnetic]');
-    magBtns.forEach(function (btn) {
+    document.querySelectorAll('[data-magnetic]').forEach(function (btn) {
       btn.addEventListener('pointermove', function (e) {
         var rect = btn.getBoundingClientRect();
         var dx = (e.clientX - (rect.left + rect.width / 2)) * 0.18;
@@ -419,7 +485,6 @@
       });
     });
 
-    /* Precision Cursor Halo */
     var halo = document.createElement('div');
     halo.className = 'cursor-halo';
     halo.setAttribute('aria-hidden', 'true');
@@ -430,12 +495,9 @@
       tx = e.clientX - 17;
       ty = e.clientY - 17;
       halo.classList.add('is-visible');
-      var overInteractive = !!e.target.closest('a, button, summary, [data-tilt]');
-      halo.classList.toggle('is-hover', overInteractive);
+      halo.classList.toggle('is-hover', !!e.target.closest('a, button, summary, [data-tilt]'));
     });
-    document.addEventListener('pointerleave', function () {
-      halo.classList.remove('is-visible');
-    });
+    document.addEventListener('pointerleave', function () { halo.classList.remove('is-visible'); });
 
     function tickHalo() {
       hx += (tx - hx) * 0.18;
@@ -447,7 +509,7 @@
   }
 
   /* ============================================================
-     6. Interactive Showcase Tabs (Concept Demos)
+     8. Interactive Showcase & Domain Tabs
      ============================================================ */
   var showcaseTabs = document.querySelectorAll('[data-showcase-tab]');
   var showcasePanels = document.querySelectorAll('[data-showcase-panel]');
@@ -467,9 +529,6 @@
     });
   }
 
-  /* ============================================================
-     7. Interactive Domain Switcher
-     ============================================================ */
   var domainTabs = document.querySelectorAll('[data-domain-tab]');
   var domainPanels = document.querySelectorAll('[data-domain-panel]');
   if (domainTabs.length && domainPanels.length) {
@@ -489,7 +548,7 @@
   }
 
   /* ============================================================
-     8. Server config -> render
+     9. Server config -> render
      ============================================================ */
   function setText(sel, value) {
     if (!value) return;
@@ -554,7 +613,7 @@
     .catch(function () { /* keep server-rendered defaults */ });
 
   /* ============================================================
-     9. Contact form
+     10. Contact form
      ============================================================ */
   var form = document.getElementById('inquiryForm');
   if (form) {
