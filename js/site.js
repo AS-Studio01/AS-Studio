@@ -1,25 +1,15 @@
 /**
- * AS Studio — site behaviour
- *
- * SECURITY NOTE
- * -------------
- * Nothing security-relevant lives here. This file only:
- *   - toggles the mobile menu
- *   - reveals sections on scroll
- *   - requests /api/public/config and *renders* what the server returns
- *
- * A visitor can edit every line of this file and gain nothing: the server
- * decides the config, and the only write path (/api/public/inquiry) is
- * validated server-side and rate-limited.
+ * AS Studio — Awwwards 3D & Kinetic Engine (v5)
+ * Zero dependencies, CSP-safe ('self'), zero opacity:0 traps.
  */
-
 (function () {
   'use strict';
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   /* ============================================================
-     Mobile menu
+     1. Mobile menu
      ============================================================ */
   var menuBtn = document.getElementById('menuBtn');
   var navLinks = document.getElementById('navLinks');
@@ -47,102 +37,44 @@
   }
 
   /* ============================================================
-     Scroll reveal (IntersectionObserver across all section content)
-     ============================================================ */
-  var containerClasses = new Set([
-    'packs', 'demos', 'conv', 'steps', 'pillars-grid',
-    'services-grid', 'process-strip', 'faq', 'prose', 'hero-grid'
-  ]);
-
-  /* Never leave data-rv on grid/list wrappers whose children animate individually */
-  Array.prototype.forEach.call(document.querySelectorAll('[data-rv]'), function (el) {
-    var isWrapper = false;
-    containerClasses.forEach(function (cls) {
-      if (el.classList.contains(cls)) isWrapper = true;
-    });
-    if (isWrapper) el.removeAttribute('data-rv');
-  });
-
-  var revealSet = new Set(Array.prototype.slice.call(document.querySelectorAll('[data-rv]')));
-
-  function addRevealTarget(el) {
-    if (!el || el.hidden || el.hasAttribute('data-domain-panel')) return;
-    if (el.closest('[hidden]')) return;
-    if (el.querySelector('.prose, .packs, .demos, .conv, .steps, .faq, [data-rv]')) return;
-    if (!el.hasAttribute('data-rv')) el.setAttribute('data-rv', '');
-    revealSet.add(el);
-  }
-
-  Array.prototype.forEach.call(
-    document.querySelectorAll(
-      'main section .wrap > *, main .pagehead .wrap > *, ' +
-      '.packs > *, .demos > *, .conv > *, .steps > *, ' +
-      '.pillars-grid > *, .services-grid > *, .process-strip > *, ' +
-      '.faq > details, .prose > *, aside'
-    ),
-    function (el) {
-      var isContainer = false;
-      containerClasses.forEach(function (cls) {
-        if (el.classList.contains(cls)) isContainer = true;
-      });
-      if (isContainer) return;
-      addRevealTarget(el);
-    }
-  );
-
-  var revealItems = Array.prototype.slice.call(revealSet).filter(function (el) {
-    return !(el.parentElement && el.parentElement.closest('[data-rv]'));
-  });
-
-  if (reduceMotion || !('IntersectionObserver' in window)) {
-    revealItems.forEach(function (el) { el.classList.add('in'); });
-  } else {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in');
-          io.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
-
-    revealItems.forEach(function (el) { io.observe(el); });
-
-    /* Backstop: if any reveal element is still hidden after 1.6s,
-       show it anyway. Content must never stay invisible. */
-    setTimeout(function () {
-      revealItems.forEach(function (el) {
-        if (!el.classList.contains('in')) el.classList.add('in');
-      });
-    }, 1600);
-  }
-
-  /* ============================================================
-     Footer year
+     2. Footer year
      ============================================================ */
   var yearEl = document.getElementById('year');
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
   /* ============================================================
-     Nav shadow & scroll progress hairline
+     3. Header scroll state, progress hairline & back-to-top
      ============================================================ */
   var nav = document.querySelector('.nav');
   var progressBar = null;
+  var toTopBtn = null;
+
   if (!reduceMotion && document.body) {
     progressBar = document.createElement('div');
     progressBar.className = 'scroll-progress';
     progressBar.setAttribute('aria-hidden', 'true');
     document.body.appendChild(progressBar);
   }
+
+  if (document.body) {
+    toTopBtn = document.createElement('button');
+    toTopBtn.type = 'button';
+    toTopBtn.className = 'to-top';
+    toTopBtn.setAttribute('aria-label', 'Back to top');
+    toTopBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    toTopBtn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+    document.body.appendChild(toTopBtn);
+  }
+
   function onScroll() {
-    if (nav) {
-      nav.style.boxShadow = window.scrollY > 8
-        ? '0 8px 28px -18px rgba(15,23,42,.35)'
-        : 'none';
-    }
+    var y = window.scrollY || window.pageYOffset || 0;
+    if (nav) nav.classList.toggle('scrolled', y > 12);
+    if (toTopBtn) toTopBtn.classList.toggle('show', y > 420);
     if (progressBar) {
       var docH = document.documentElement.scrollHeight - window.innerHeight;
-      var ratio = docH > 0 ? Math.min(Math.max(window.scrollY / docH, 0), 1) : 0;
+      var ratio = docH > 0 ? Math.min(Math.max(y / docH, 0), 1) : 0;
       progressBar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
     }
   }
@@ -150,14 +82,296 @@
   onScroll();
 
   /* ============================================================
-     Server config → render
-     ------------------------------------------------------------
-     The server is the source of truth for pricing, marketplace
-     links and studio status. If this fetch fails we keep the
-     server-rendered defaults already in the HTML.
+     4. Real-Time 3D Hero Stage (<canvas id="hero3d">)
      ============================================================ */
-  var config = null;
+  var canvas = document.getElementById('hero3d');
+  if (canvas && canvas.getContext) {
+    var ctx = canvas.getContext('2d');
+    var stage = canvas.parentElement;
+    var w = 400;
+    var h = 310;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
 
+    function resizeCanvas() {
+      var rect = stage.getBoundingClientRect();
+      w = Math.max(260, Math.round(rect.width));
+      h = Math.max(240, Math.round(rect.height));
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    /* Build icosahedron vertices & edges */
+    var t = (1 + Math.sqrt(5)) / 2;
+    var rawVerts = [
+      [-1,  t,  0], [ 1,  t,  0], [-1, -t,  0], [ 1, -t,  0],
+      [ 0, -1,  t], [ 0,  1,  t], [ 0, -1, -t], [ 0,  1, -t],
+      [ t,  0, -1], [ t,  0,  1], [-t,  0, -1], [-t,  0,  1]
+    ];
+    var verts = rawVerts.map(function (v) {
+      var len = Math.hypot(v[0], v[1], v[2]);
+      return [v[0] / len, v[1] / len, v[2] / len];
+    });
+    var edges = [
+      [0,11],[0,5],[0,1],[0,7],[0,10],
+      [1,5],[5,11],[11,10],[10,7],[7,1],
+      [3,9],[3,4],[3,2],[3,6],[3,8],
+      [4,9],[9,8],[8,6],[6,2],[2,4],
+      [1,9],[5,4],[11,2],[10,6],[7,8],
+      [9,5],[4,11],[2,10],[6,7],[8,1]
+    ];
+
+    /* Orbital package satellites */
+    var satellites = [
+      { angle: 0.4,  radius: 1.52, tiltX: 0.45, label: 'STARTER $95',  color: '#60a5fa' },
+      { angle: 2.5,  radius: 1.62, tiltX: -0.5, label: 'GROWTH $275',  color: '#c6934b' },
+      { angle: 4.6,  radius: 1.56, tiltX: 0.25, label: 'SIGNATURE $600', color: '#a78bfa' }
+    ];
+
+    var rotX = 0.35;
+    var rotY = 0.6;
+    var targetVelX = 0.0025;
+    var targetVelY = 0.0055;
+    var dragging = false;
+    var lastX = 0;
+    var lastY = 0;
+
+    stage.addEventListener('pointerdown', function (e) {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    window.addEventListener('pointerup', function () { dragging = false; });
+    stage.addEventListener('pointermove', function (e) {
+      if (dragging) {
+        var dx = e.clientX - lastX;
+        var dy = e.clientY - lastY;
+        rotY += dx * 0.008;
+        rotX += dy * 0.008;
+        lastX = e.clientX;
+        lastY = e.clientY;
+      } else if (finePointer) {
+        var rect = stage.getBoundingClientRect();
+        var nx = (e.clientX - rect.left) / rect.width - 0.5;
+        var ny = (e.clientY - rect.top) / rect.height - 0.5;
+        targetVelY = 0.004 + nx * 0.014;
+        targetVelX = 0.001 + ny * 0.01;
+      }
+    });
+
+    function project(x, y, z, scale) {
+      var cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+      var cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+
+      var y1 = y * cosX - z * sinX;
+      var z1 = y * sinX + z * cosX;
+      var x2 = x * cosY + z1 * sinY;
+      var z2 = -x * sinY + z1 * cosY;
+
+      var fov = 4.2;
+      var factor = fov / (fov - z2);
+      return {
+        x: w * 0.5 + x2 * scale * factor,
+        y: h * 0.48 + y1 * scale * factor,
+        z: z2,
+        scale: factor
+      };
+    }
+
+    function drawFrame() {
+      ctx.clearRect(0, 0, w, h);
+      var radius = Math.min(w, h) * 0.25;
+
+      /* Subtle core ambient glow */
+      var glow = ctx.createRadialGradient(w * 0.5, h * 0.48, 4, w * 0.5, h * 0.48, radius * 1.9);
+      glow.addColorStop(0, 'rgba(37, 99, 235, 0.22)');
+      glow.addColorStop(0.5, 'rgba(198, 147, 75, 0.08)');
+      glow.addColorStop(1, 'rgba(8, 10, 16, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, w, h);
+
+      var projected = verts.map(function (v) {
+        return project(v[0], v[1], v[2], radius);
+      });
+
+      /* Draw geodesic edges depth-sorted */
+      edges.forEach(function (edge) {
+        var a = projected[edge[0]];
+        var b = projected[edge[1]];
+        var depth = (a.z + b.z) * 0.5;
+        var alpha = Math.max(0.14, Math.min(0.82, 0.42 + depth * 0.35));
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = depth > 0.15
+          ? 'rgba(198, 147, 75, ' + alpha.toFixed(2) + ')'
+          : 'rgba(96, 165, 250, ' + (alpha * 0.75).toFixed(2) + ')';
+        ctx.lineWidth = depth > 0.1 ? 1.5 : 1;
+        ctx.stroke();
+      });
+
+      /* Draw vertices */
+      projected.forEach(function (p) {
+        var r = Math.max(1.8, 3 * p.scale);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = p.z > 0.1 ? '#f5d08a' : '#60a5fa';
+        ctx.fill();
+      });
+
+      /* Draw orbital ring & package satellites */
+      ctx.beginPath();
+      for (var i = 0; i <= 64; i++) {
+        var a = (i / 64) * Math.PI * 2;
+        var rx = Math.cos(a) * 1.55;
+        var ry = Math.sin(a) * 0.42;
+        var rz = Math.sin(a) * 1.55;
+        var pt = project(rx, ry, rz, radius);
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      satellites.forEach(function (sat) {
+        if (!reduceMotion && !dragging) sat.angle += 0.004;
+        var sx = Math.cos(sat.angle) * sat.radius;
+        var sy = Math.sin(sat.angle) * sat.tiltX;
+        var sz = Math.sin(sat.angle) * sat.radius;
+        var sp = project(sx, sy, sz, radius);
+
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 4.5 * sp.scale, 0, Math.PI * 2);
+        ctx.fillStyle = sat.color;
+        ctx.fill();
+
+        ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = sp.z > -0.2 ? 'rgba(255,255,255,0.92)' : 'rgba(148,163,184,0.6)';
+        ctx.textAlign = 'center';
+        ctx.fillText(sat.label, sp.x, sp.y - 10);
+      });
+
+      if (!reduceMotion && !dragging) {
+        rotX += targetVelX;
+        rotY += targetVelY;
+      }
+      if (!reduceMotion) requestAnimationFrame(drawFrame);
+    }
+
+    drawFrame();
+  }
+
+  /* ============================================================
+     5. 3D Perspective Tilt + Specular Spotlight ([data-tilt])
+     ============================================================ */
+  if (finePointer && !reduceMotion) {
+    var tiltCards = document.querySelectorAll('[data-tilt]');
+    tiltCards.forEach(function (card) {
+      card.addEventListener('pointermove', function (e) {
+        var rect = card.getBoundingClientRect();
+        var x = e.clientX - rect.left;
+        var y = e.clientY - rect.top;
+        var px = (x / rect.width) - 0.5;
+        var py = (y / rect.height) - 0.5;
+        card.style.setProperty('--mx', x.toFixed(1) + 'px');
+        card.style.setProperty('--my', y.toFixed(1) + 'px');
+        card.style.transform =
+          'perspective(1100px) rotateX(' + (-py * 6).toFixed(2) + 'deg) rotateY(' + (px * 6).toFixed(2) + 'deg) translateY(-3px)';
+      });
+      card.addEventListener('pointerleave', function () {
+        card.style.transform = '';
+      });
+    });
+
+    /* Magnetic Buttons */
+    var magBtns = document.querySelectorAll('[data-magnetic]');
+    magBtns.forEach(function (btn) {
+      btn.addEventListener('pointermove', function (e) {
+        var rect = btn.getBoundingClientRect();
+        var dx = (e.clientX - (rect.left + rect.width / 2)) * 0.18;
+        var dy = (e.clientY - (rect.top + rect.height / 2)) * 0.18;
+        btn.style.transform = 'translate3d(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px, 0)';
+      });
+      btn.addEventListener('pointerleave', function () {
+        btn.style.transform = '';
+      });
+    });
+
+    /* Precision Cursor Halo */
+    var halo = document.createElement('div');
+    halo.className = 'cursor-halo';
+    halo.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(halo);
+
+    var hx = -100, hy = -100, tx = -100, ty = -100;
+    document.addEventListener('pointermove', function (e) {
+      tx = e.clientX - 17;
+      ty = e.clientY - 17;
+      halo.classList.add('is-visible');
+      var overInteractive = !!e.target.closest('a, button, summary, [data-tilt]');
+      halo.classList.toggle('is-hover', overInteractive);
+    });
+    document.addEventListener('pointerleave', function () {
+      halo.classList.remove('is-visible');
+    });
+
+    function tickHalo() {
+      hx += (tx - hx) * 0.18;
+      hy += (ty - hy) * 0.18;
+      halo.style.transform = 'translate3d(' + hx.toFixed(1) + 'px, ' + hy.toFixed(1) + 'px, 0)';
+      requestAnimationFrame(tickHalo);
+    }
+    requestAnimationFrame(tickHalo);
+  }
+
+  /* ============================================================
+     6. Interactive Showcase Tabs (Concept Demos)
+     ============================================================ */
+  var showcaseTabs = document.querySelectorAll('[data-showcase-tab]');
+  var showcasePanels = document.querySelectorAll('[data-showcase-panel]');
+  if (showcaseTabs.length && showcasePanels.length) {
+    showcaseTabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var target = tab.getAttribute('data-showcase-tab');
+        showcaseTabs.forEach(function (t) {
+          var active = t === tab;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        showcasePanels.forEach(function (p) {
+          p.hidden = p.getAttribute('data-showcase-panel') !== target;
+        });
+      });
+    });
+  }
+
+  /* ============================================================
+     7. Interactive Domain Switcher
+     ============================================================ */
+  var domainTabs = document.querySelectorAll('[data-domain-tab]');
+  var domainPanels = document.querySelectorAll('[data-domain-panel]');
+  if (domainTabs.length && domainPanels.length) {
+    domainTabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var target = tab.getAttribute('data-domain-tab');
+        domainTabs.forEach(function (t) {
+          var active = t === tab;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        domainPanels.forEach(function (p) {
+          p.hidden = p.getAttribute('data-domain-panel') !== target;
+        });
+      });
+    });
+  }
+
+  /* ============================================================
+     8. Server config -> render
+     ============================================================ */
   function setText(sel, value) {
     if (!value) return;
     var nodes = document.querySelectorAll(sel);
@@ -165,10 +379,8 @@
   }
 
   function applyConfig(cfg) {
-    config = cfg;
     if (!cfg) return;
 
-    /* prices */
     if (cfg.pricing) {
       ['starter', 'growth', 'signature'].forEach(function (name) {
         if (cfg.pricing[name]) {
@@ -178,7 +390,6 @@
       });
     }
 
-    /* studio status pill */
     if (cfg.studio) {
       var pills = document.querySelectorAll('[data-status-pill]');
       Array.prototype.forEach.call(pills, function (p) {
@@ -188,12 +399,10 @@
       });
     }
 
-    /* marketplace buttons */
     var mp = cfg.marketplace || {};
     var links = cfg.links || {};
 
-    var fiverrBtns = document.querySelectorAll('[data-market="fiverr"]');
-    Array.prototype.forEach.call(fiverrBtns, function (b) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-market="fiverr"]'), function (b) {
       if (mp.fiverr && links.fiverr) {
         b.hidden = false;
         if (b.tagName === 'A') b.href = links.fiverr;
@@ -202,8 +411,7 @@
       }
     });
 
-    var upworkBtns = document.querySelectorAll('[data-market="upwork"]');
-    Array.prototype.forEach.call(upworkBtns, function (b) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-market="upwork"]'), function (b) {
       if (mp.upwork && links.upwork) {
         b.hidden = false;
         if (b.tagName === 'A') b.href = links.upwork;
@@ -212,7 +420,6 @@
       }
     });
 
-    /* announcement bar */
     if (cfg.announcement) {
       var bar = document.getElementById('announce');
       if (bar) {
@@ -228,13 +435,18 @@
     .catch(function () { /* keep server-rendered defaults */ });
 
   /* ============================================================
-     Contact form
+     9. Contact form
      ============================================================ */
   var form = document.getElementById('inquiryForm');
-
   if (form) {
     var statusBox = document.getElementById('formStatus');
     var submitBtn = form.querySelector('button[type="submit"]');
+
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var pkgParam = params.get('package');
+      if (pkgParam && form.budget) form.budget.value = pkgParam;
+    } catch (_) {}
 
     function fieldError(name, message) {
       var input = form.querySelector('[name="' + name + '"]');
@@ -258,8 +470,6 @@
       statusBox.setAttribute('role', kind === 'bad' ? 'alert' : 'status');
     }
 
-    /* Client-side validation is a convenience only — the server re-validates
-       everything and is the authority. */
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       clearErrors();
@@ -271,7 +481,7 @@
         contactValue:   form.contactValue.value.trim(),
         budget:         form.budget ? form.budget.value : '',
         scopeSummary:   form.scopeSummary.value.trim(),
-        website:        form.website ? form.website.value : ''  /* honeypot */
+        website:        form.website ? form.website.value : ''
       };
 
       var invalid = false;
@@ -306,8 +516,6 @@
       submitBtn.disabled = true;
       submitBtn.textContent = 'Sending…';
       showStatus('ok', 'Sending your brief…');
-      statusBox.className = 'form-status show';
-      statusBox.textContent = 'Sending your brief…';
 
       fetch('/api/public/inquiry', {
         method: 'POST',
@@ -341,29 +549,9 @@
         });
     });
 
-    /* clear a field's error as soon as the user edits it */
     form.addEventListener('input', function (e) {
       var name = e.target.name;
       if (name) fieldError(name, '');
-    });
-  }
-
-  /* 6. Interactive Domain Switcher (Axinq-style Applications section) */
-  var domainTabs = document.querySelectorAll('[data-domain-tab]');
-  var domainPanels = document.querySelectorAll('[data-domain-panel]');
-  if (domainTabs.length && domainPanels.length) {
-    domainTabs.forEach(function (tab) {
-      tab.addEventListener('click', function () {
-        var target = tab.getAttribute('data-domain-tab');
-        domainTabs.forEach(function (t) {
-          var active = t === tab;
-          t.classList.toggle('is-active', active);
-          t.setAttribute('aria-selected', active ? 'true' : 'false');
-        });
-        domainPanels.forEach(function (p) {
-          p.hidden = p.getAttribute('data-domain-panel') !== target;
-        });
-      });
     });
   }
 })();

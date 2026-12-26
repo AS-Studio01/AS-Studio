@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AS Studio | Calm, fast websites for independent businesses</title>
 <meta name="description" content="AS Studio builds calm, fast, mobile-first websites for independent businesses. Three fixed-price packages from $95. Hand-coded. You own everything.">
-<meta name="theme-color" content="#060b1f">
+<meta name="theme-color" content="#080a10">
 <link rel="canonical" href="https://as-studio-delta.vercel.app/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 
@@ -24,9 +24,9 @@
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="/css/site.css?v=3">
-<script src="/js/boot.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="/css/site.css?v=5">
+<script src="/js/boot.js?v=5"></script>
 
 <script type="application/ld+json">
 {
@@ -62,13 +62,13 @@
   <div class="wrap nav-in">
     <a href="/" class="brand" aria-label="AS Studio — home">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M5 20V11a7 7 0 0 1 14 0v9" stroke="#060b1f" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M9 20v-8a3 3 0 0 1 6 0v8z" fill="#b98a50"/>
+        <path d="M5 20V11a7 7 0 0 1 14 0v9" stroke="#080a10" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M9 20v-8a3 3 0 0 1 6 0v8z" fill="#c6934b"/>
       </svg>
       AS Studio
     </a>
     <nav class="nav-links" id="navLinks" aria-label="Main">
-      <a href="/">Home</a>
+      <a href="/" aria-current="page">Home</a>
       <a href="/packages">Packages</a>
       <a href="/work">Work</a>
       <a href="/about">About</a>
@@ -76,7 +76,7 @@
       <a href="/contact">Contact</a>
     </nav>
     <div class="nav-cta">
-      <a class="btn btn-dark btn-sm" href="#packages">See packages</a>
+      <a class="btn btn-dark btn-sm" data-magnetic href="#packages">See packages</a>
       <button class="menu-btn" id="menuBtn" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
         <span aria-hidden="true"></span>
       </button>
@@ -90,76 +90,41 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
-        <span class="pill" data-status-pill data-status="open" data-rv><i aria-hidden="true"></i><span>Independent Web &amp; Product Studio</span></span>
-        <h1 data-rv>We Build Digital Products <br><span class="grad">That Move Businesses Forward.</span></h1>
-        <p class="lead" data-rv>
-          AS Studio designs and engineers calm, fast websites, booking flows, and
-          custom web applications for independent businesses and growing teams.
-          Hand-coded, mobile-first, and 100% yours to own.
+        <span class="pill" data-status-pill data-status="open"><i aria-hidden="true"></i><span>Studio open · Working worldwide</span></span>
+        <h1>We Craft Digital <span class="serif-italic">Flagships</span> <br><span class="grad">That Move Businesses Forward.</span></h1>
+        <p class="lead">
+          AS Studio designs and engineers calm, sub-second websites, booking flows, and
+          custom web applications for independent businesses. Hand-coded, mobile-first, and 100% yours to own.
         </p>
-        <div class="hero-actions" data-rv>
-          <a class="btn btn-dark" href="/work">
+        <div class="hero-actions">
+          <a class="btn btn-dark" data-magnetic href="/work">
             Explore Our Work
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>
-          <a class="btn btn-ghost" href="/contact">Start a Conversation</a>
+          <a class="btn btn-blue" data-magnetic href="/contact">Start a Conversation</a>
         </div>
-        <ul class="trust" data-rv>
+        <ul class="trust">
           <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Sub-second load times</li>
           <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>100% IP is yours</li>
           <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Reply in 2–4 hours</li>
         </ul>
       </div>
 
-      <!-- Constellation card. The SVG defines its own aspect ratio, so the
-           bottom node can never be clipped at any viewport width. -->
-      <div class="console" data-rv>
+      <div class="console" data-tilt>
         <div class="console-head">
-          <span>AS Studio · Packages</span>
+          <span>AS Studio · 3D Architecture</span>
           <span class="dotrow" aria-hidden="true"><i></i><i></i><i></i></span>
         </div>
-        <div class="console-body">
-          <svg viewBox="0 0 340 330" role="img" aria-labelledby="hubTitle hubDesc">
-            <title id="hubTitle">AS Studio packages</title>
-            <desc id="hubDesc">Three fixed-price packages — Starter at $95, Growth at $275 and Signature at $600 — arranged around the AS Studio hub.</desc>
-            <defs>
-              <linearGradient id="hubGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%"   stop-color="#2563eb"/>
-                <stop offset="55%"  stop-color="#7c3aed"/>
-                <stop offset="100%" stop-color="#a855f7"/>
-              </linearGradient>
-              <radialGradient id="hubGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%"   stop-color="#7c3aed" stop-opacity=".55"/>
-                <stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/>
-              </radialGradient>
-            </defs>
-
-            <ellipse class="orbit-line" cx="170" cy="168" rx="132" ry="104"/>
-            <line class="orbit-line" x1="170" y1="168" x2="62"  y2="96"  stroke-dasharray="3 4"/>
-            <line class="orbit-line" x1="170" y1="168" x2="278" y2="96"  stroke-dasharray="3 4"/>
-            <line class="orbit-line" x1="170" y1="168" x2="170" y2="258" stroke-dasharray="3 4"/>
-
-            <circle cx="170" cy="168" r="76" fill="url(#hubGlow)"/>
-            <circle class="center-node" cx="170" cy="168" r="40"/>
-            <text class="hub-text" x="170" y="164">AS</text>
-            <text class="hub-sub"  x="170" y="179">STUDIO</text>
-
-            <circle class="node-ring" cx="62"  cy="96"  r="28"/>
-            <text class="node-price" x="62"  y="93" >$95</text>
-            <text class="node-label" x="62"  y="140">STARTER</text>
-
-            <circle class="node-ring" cx="278" cy="96"  r="28"/>
-            <text class="node-price" x="278" y="93" >$275</text>
-            <text class="node-label" x="278" y="140">GROWTH</text>
-
-            <circle class="node-ring" cx="170" cy="258" r="28"/>
-            <text class="node-price" x="170" y="255">$600</text>
-            <text class="node-label" x="170" y="302">SIGNATURE</text>
-          </svg>
+        <div class="console-stage">
+          <canvas id="hero3d" aria-label="Interactive 3D AS Studio package core"></canvas>
+          <div class="stage-overlay">
+            <span class="stage-chip">Drag to orbit · <b>3D Core</b></span>
+            <span class="stage-chip">From <b>$95</b></span>
+          </div>
         </div>
         <div class="console-foot">
           <span>Fixed price · Fixed timeline</span>
-          <span><b>3</b> sizes</span>
+          <span><b>3</b> packages</span>
         </div>
       </div>
     </div>
@@ -187,98 +152,208 @@
     </div>
   </div>
 
-  <!-- ================= PHILOSOPHY ================= -->
-  <section class="sec" id="company">
+  <!-- ================= PRODUCT MINDSET ================= -->
+  <section class="sec sec-white" id="company">
     <div class="wrap">
-      <div class="sec-head" data-rv>
-        <div class="mini-label">Our Approach</div>
-        <h2>Technology with a product mindset.</h2>
+      <div class="sec-head">
+        <span class="sec-label">Our Approach</span>
+        <h2>Technology with a <span class="serif-italic">product</span> mindset.</h2>
         <p class="lead">
-          AS Studio builds digital front doors and web applications designed around real
-          business and customer needs — from fast static sites to custom booking and inquiry systems.
+          A website is your front door. Visitors decide in seconds whether to step through.
+          We engineer lean, high-trust digital products designed around real business outcomes.
         </p>
       </div>
-      <div data-rv style="margin-top:26px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 50px -24px rgba(6,11,31,.22);">
-        <img src="/assets/brand/hero-engineering.png" alt="AS Studio product engineering architecture" style="width:100%;height:auto;max-height:360px;object-fit:cover;display:block;" loading="lazy">
-      </div>
-      <div class="pillars-grid" data-rv>
-        <div class="pillar-card">
-          <span class="pillar-num">01</span>
+      <div class="pillars-grid">
+        <article class="pillar-card" data-tilt>
+          <span class="pillar-num">01 · ENGINEERING</span>
           <h3>Product Engineering</h3>
-          <p>Clean, hand-coded HTML, CSS, and JavaScript with zero bloated page builders. Built to load in under a second.</p>
-        </div>
-        <div class="pillar-card">
-          <span class="pillar-num">02</span>
+          <p>Clean, hand-coded HTML, CSS, and JavaScript with zero bloated page builders. Built to load in under a second on real mobile networks.</p>
+        </article>
+        <article class="pillar-card" data-tilt>
+          <span class="pillar-num">02 · ECOSYSTEMS</span>
           <h3>Digital Ecosystems</h3>
-          <p>Tailored flows for cafés, clinics, boutique retail, and service studios — each with clear calls to action.</p>
-        </div>
-        <div class="pillar-card">
-          <span class="pillar-num">03</span>
+          <p>Tailored user flows for cafés, clinics, boutique retail, and service studios — each built around clear actions and zero friction.</p>
+        </article>
+        <article class="pillar-card" data-tilt>
+          <span class="pillar-num">03 · OWNERSHIP</span>
           <h3>Full Ownership</h3>
-          <p>No monthly lock-in or proprietary hosting traps. You receive 100% of the source code, assets, and deployment setup.</p>
+          <p>No monthly builder rent or proprietary hosting traps. You receive 100% of the source code, assets, and deployment setup at handover.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DARK CONCEPT SHOWCASE ================= -->
+  <section class="sec" id="work">
+    <div class="wrap">
+      <div class="showcase-shell">
+        <div class="showcase-grid">
+          <div>
+            <span class="pill pill-dark"><i aria-hidden="true"></i><span>Live Concept Demos</span></span>
+            <h2>See what each <span class="serif-italic">package</span> builds.</h2>
+            <p class="showcase-sub">
+              Interactive concept websites built by AS Studio across industries. Select a demo to inspect its architecture, or browse all six on your phone.
+            </p>
+            <div class="showcase-tabs" role="tablist" aria-label="Concept demonstrations">
+              <button class="showcase-tab is-active" type="button" role="tab" aria-selected="true" data-showcase-tab="mitti">
+                <div class="showcase-tab-head">
+                  <span class="showcase-tab-title">Mitti Café</span>
+                  <span class="showcase-tab-tag">Starter · $95</span>
+                </div>
+                <p class="showcase-tab-desc">Café &amp; roastery with live open/closed clock, filterable INR menu, and table booking.</p>
+              </button>
+              <button class="showcase-tab" type="button" role="tab" aria-selected="false" data-showcase-tab="vitalcare">
+                <div class="showcase-tab-head">
+                  <span class="showcase-tab-title">VitalCare Clinic</span>
+                  <span class="showcase-tab-tag">Growth · $275</span>
+                </div>
+                <p class="showcase-tab-desc">Multispecialty clinic with six departments, doctor roster, and validated booking form.</p>
+              </button>
+              <button class="showcase-tab" type="button" role="tab" aria-selected="false" data-showcase-tab="atelier">
+                <div class="showcase-tab-head">
+                  <span class="showcase-tab-title">Atelier North</span>
+                  <span class="showcase-tab-tag">Growth · $275</span>
+                </div>
+                <p class="showcase-tab-desc">Homeware storefront featuring glaze swatches, sliding cart drawer, and live subtotal.</p>
+              </button>
+              <button class="showcase-tab" type="button" role="tab" aria-selected="false" data-showcase-tab="apex">
+                <div class="showcase-tab-head">
+                  <span class="showcase-tab-title">Apex Residences</span>
+                  <span class="showcase-tab-tag">Signature · $600</span>
+                </div>
+                <p class="showcase-tab-desc">Luxury property showcase with floor-plan switcher, filters, and live EMI calculator.</p>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="showcase-preview" data-showcase-panel="mitti" data-tilt>
+              <div class="preview-kicker">Demo 01 · Hospitality</div>
+              <h3>Mitti Café &amp; Roastery</h3>
+              <p>Designed for hungry mobile visitors: instant open/closed status from the visitor's own clock, category tabs, and one-tap reservations.</p>
+              <div class="preview-kpis">
+                <div class="preview-kpi"><strong>&lt; 0.6s</strong><span>First paint</span></div>
+                <div class="preview-kpi"><strong>3 Days</strong><span>Delivery window</span></div>
+                <div class="preview-kpi"><strong>Live</strong><span>Hours &amp; menu filter</span></div>
+                <div class="preview-kpi"><strong>100%</strong><span>Mobile-first UX</span></div>
+              </div>
+              <div class="hero-actions">
+                <a class="btn btn-light" data-magnetic href="/demos/mitti">Open Mitti Demo</a>
+                <a class="btn btn-outline-dark" href="/work">View all 6 demos</a>
+              </div>
+            </div>
+
+            <div class="showcase-preview" data-showcase-panel="vitalcare" data-tilt hidden>
+              <div class="preview-kicker">Demo 02 · Healthcare</div>
+              <h3>VitalCare Clinic</h3>
+              <p>Patients judge a practice by its clarity. Features structured departments, practitioner availability, and accessible appointment booking.</p>
+              <div class="preview-kpis">
+                <div class="preview-kpi"><strong>WCAG AA</strong><span>Accessible contrast</span></div>
+                <div class="preview-kpi"><strong>5 Days</strong><span>Delivery window</span></div>
+                <div class="preview-kpi"><strong>6 Depts</strong><span>Filterable roster</span></div>
+                <div class="preview-kpi"><strong>Zero</strong><span>Third-party bloat</span></div>
+              </div>
+              <div class="hero-actions">
+                <a class="btn btn-light" data-magnetic href="/demos/vitalcare">Open VitalCare Demo</a>
+                <a class="btn btn-outline-dark" href="/work">View all 6 demos</a>
+              </div>
+            </div>
+
+            <div class="showcase-preview" data-showcase-panel="atelier" data-tilt hidden>
+              <div class="preview-kicker">Demo 03 · Boutique Retail</div>
+              <h3>Atelier North</h3>
+              <p>Editorial product photography paired with interactive finish swatches, an instant sliding cart drawer, and zero platform fees.</p>
+              <div class="preview-kpis">
+                <div class="preview-kpi"><strong>60fps</strong><span>Smooth drawer UX</span></div>
+                <div class="preview-kpi"><strong>5 Days</strong><span>Delivery window</span></div>
+                <div class="preview-kpi"><strong>Cart</strong><span>Interactive basket</span></div>
+                <div class="preview-kpi"><strong>WebP</strong><span>Optimized imagery</span></div>
+              </div>
+              <div class="hero-actions">
+                <a class="btn btn-light" data-magnetic href="/demos/atelier">Open Atelier Demo</a>
+                <a class="btn btn-outline-dark" href="/work">View all 6 demos</a>
+              </div>
+            </div>
+
+            <div class="showcase-preview" data-showcase-panel="apex" data-tilt hidden>
+              <div class="preview-kicker">Demo 04 · Real Estate</div>
+              <h3>Apex Residences</h3>
+              <p>High-contrast property flagship with interactive floor-plan comparisons, bedroom filters, and a built-in monthly EMI estimator.</p>
+              <div class="preview-kpis">
+                <div class="preview-kpi"><strong>6 Pages</strong><span>Bespoke flagship</span></div>
+                <div class="preview-kpi"><strong>7 Days</strong><span>Delivery window</span></div>
+                <div class="preview-kpi"><strong>EMI</strong><span>Live calculator</span></div>
+                <div class="preview-kpi"><strong>100%</strong><span>Source handover</span></div>
+              </div>
+              <div class="hero-actions">
+                <a class="btn btn-light" data-magnetic href="/demos/apex">Open Apex Demo</a>
+                <a class="btn btn-outline-dark" href="/work">View all 6 demos</a>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ================= END-TO-END SERVICES ================= -->
-  <section class="sec" id="services">
+  <!-- ================= BUILD WITH US ================= -->
+  <section class="sec sec-white" id="services">
     <div class="wrap">
-      <div class="sec-head" data-rv>
-        <div class="mini-label">Build With Us</div>
-        <h2>Got something to build? We take it end to end.</h2>
+      <div class="sec-head">
+        <span class="sec-label">Build With Us</span>
+        <h2>Got something to build? We take it <span class="serif-italic">end to end</span>.</h2>
         <p class="lead">
           From initial structure and copywriting to responsive engineering, QA, and live deployment — handled by one accountable studio.
         </p>
       </div>
-      <div class="process-strip" data-rv>
+      <div class="process-strip">
         <div class="process-step">Discovery &amp; Scope <span>01</span></div>
         <div class="process-step">Design &amp; Build <span>02</span></div>
         <div class="process-step">QA &amp; Speed Audit <span>03</span></div>
         <div class="process-step">Launch &amp; Handoff <span>04</span></div>
       </div>
-      <div class="services-grid" data-rv>
-        <div class="service-card">
+      <div class="services-grid">
+        <article class="service-card" data-tilt>
           <h3>Custom Business Websites</h3>
           <p>Fast, mobile-first websites for independent businesses that need to look established from day one.</p>
-        </div>
-        <div class="service-card">
+        </article>
+        <article class="service-card" data-tilt>
           <h3>Booking &amp; Inquiry Systems</h3>
           <p>Frictionless contact forms, WhatsApp/Telegram routing, and appointment request flows that convert.</p>
-        </div>
-        <div class="service-card">
+        </article>
+        <article class="service-card" data-tilt>
           <h3>Restaurant &amp; Café Platforms</h3>
           <p>Interactive menus, table reservation links, and location-first layouts built for hungry mobile visitors.</p>
-        </div>
-        <div class="service-card">
+        </article>
+        <article class="service-card" data-tilt>
           <h3>Clinics &amp; Local Services</h3>
           <p>Trust-first layouts for dental practices, law firms, and consultants with clear practitioner profiles.</p>
-        </div>
-        <div class="service-card">
+        </article>
+        <article class="service-card" data-tilt>
           <h3>SaaS &amp; Product Landing Pages</h3>
           <p>High-converting product pages with interactive showcases, pricing tables, and crisp technical copy.</p>
-        </div>
-        <div class="service-card">
+        </article>
+        <article class="service-card" data-tilt>
           <h3>Speed &amp; SEO Overhauls</h3>
           <p>Replacing slow, bloated templates with sub-second static architecture, clean schema, and accessibility.</p>
-        </div>
+        </article>
       </div>
     </div>
   </section>
 
-  <!-- ================= INTERACTIVE APPLICATIONS ================= -->
+  <!-- ================= APPLICATIONS ================= -->
   <section class="sec" id="applications">
     <div class="wrap">
-      <div class="sec-head" data-rv>
-        <div class="mini-label">Applications</div>
-        <h2>Technology applied to real-world ecosystems.</h2>
+      <div class="sec-head">
+        <span class="sec-label">Applications</span>
+        <h2>Technology applied to real-world <span class="serif-italic">ecosystems</span>.</h2>
         <p class="lead">Select a domain to see how we structure it.</p>
       </div>
-      <div class="domain-tabs" role="tablist" aria-label="Business domains" data-rv>
+      <div class="domain-tabs" role="tablist" aria-label="Business domains">
         <button class="domain-tab is-active" type="button" role="tab" aria-selected="true" data-domain-tab="hospitality">Hospitality &amp; Cafés</button>
         <button class="domain-tab" type="button" role="tab" aria-selected="false" data-domain-tab="clinics">Clinics &amp; Health</button>
         <button class="domain-tab" type="button" role="tab" aria-selected="false" data-domain-tab="retail">Boutique &amp; Retail</button>
-        <button class="domain-tab" type="button" role="tab" aria-selected="false" data-domain-tab="studios">Studios &amp; Agencies</button>
+        <button class="domain-tab" type="button" role="tab" aria-selected="false" data-domain-tab="studios">Studios &amp; SaaS</button>
       </div>
 
       <div class="domain-panel" data-domain-panel="hospitality">
@@ -286,7 +361,7 @@
           <div class="domain-kicker">Domain 01 · Hospitality</div>
           <h3>Menus, hours, and table bookings in one tap.</h3>
           <p>Customers searching on their phones want your menu, location, and reservation link immediately — without waiting for a heavy PDF or slow template.</p>
-          <a class="btn btn-light" href="/demos/mitti">Explore Café Demo</a>
+          <a class="btn btn-light" data-magnetic href="/demos/mitti">Explore Café Demo</a>
         </div>
         <div class="domain-metrics">
           <div class="domain-metric"><strong>&lt; 0.8s</strong><span>First contentful paint</span></div>
@@ -301,7 +376,7 @@
           <div class="domain-kicker">Domain 02 · Healthcare</div>
           <h3>Calm, trustworthy digital front doors for clinics.</h3>
           <p>Patients judge a practice by its website before they ever book. We design clear service breakdowns, practitioner bios, and instant appointment requests.</p>
-          <a class="btn btn-light" href="/demos/vitalcare">Explore Clinic Demo</a>
+          <a class="btn btn-light" data-magnetic href="/demos/vitalcare">Explore Clinic Demo</a>
         </div>
         <div class="domain-metrics">
           <div class="domain-metric"><strong>WCAG AA</strong><span>Accessible contrast</span></div>
@@ -316,7 +391,7 @@
           <div class="domain-kicker">Domain 03 · Retail &amp; Stays</div>
           <h3>Editorial product showcases that feel established.</h3>
           <p>Highlight your flagship offerings, photography, and brand story with crisp typography and zero visual clutter.</p>
-          <a class="btn btn-light" href="/demos/atelier">Explore Retail Demo</a>
+          <a class="btn btn-light" data-magnetic href="/demos/atelier">Explore Retail Demo</a>
         </div>
         <div class="domain-metrics">
           <div class="domain-metric"><strong>60fps</strong><span>Smooth scroll &amp; motion</span></div>
@@ -331,7 +406,7 @@
           <div class="domain-kicker">Domain 04 · Studios &amp; SaaS</div>
           <h3>High-contrast engineering sites that convert leads.</h3>
           <p>Present your capabilities, case studies, and fixed-price packages with clarity so prospects reach out ready to work.</p>
-          <a class="btn btn-light" href="/demos/apex">Explore Studio Demo</a>
+          <a class="btn btn-light" data-magnetic href="/demos/delta">Explore SaaS Demo</a>
         </div>
         <div class="domain-metrics">
           <div class="domain-metric"><strong>3</strong><span>Clear package tiers</span></div>
@@ -343,32 +418,20 @@
     </div>
   </section>
 
-  <!-- ================= PHILOSOPHY ================= -->
-  <section class="sec">
-    <div class="wrap">
-      <span class="sec-label" data-rv>The philosophy</span>
-      <h2 data-rv>A website is your front door.</h2>
-      <p class="sub" data-rv>
-        Visitors decide in seconds whether to step through. A clear, quiet, fast page says
-        your business is established and ready. A cluttered or sluggish page says the opposite.
-        Everything we build serves that single critical first impression.
-      </p>
-    </div>
-  </section>
-
   <!-- ================= PACKAGES ================= -->
-  <section class="sec" id="packages">
+  <section class="sec sec-white" id="packages">
     <div class="wrap">
-      <span class="sec-label" data-rv>Packages &amp; investment</span>
-      <h2 data-rv>Three sizes. One standard.</h2>
-      <p class="sub" data-rv>
-        Every package is built phone-first, tuned for sub-second speed, and handed over with
-        complete file ownership. Choose by what your business needs to achieve today — you can
-        always expand later.
-      </p>
+      <div class="sec-head">
+        <span class="sec-label">Packages &amp; investment</span>
+        <h2>Three sizes. <span class="serif-italic">One</span> standard.</h2>
+        <p class="lead">
+          Every package is built phone-first, tuned for sub-second speed, and handed over with
+          complete file ownership.
+        </p>
+      </div>
 
       <div class="packs">
-        <article class="pack" data-rv>
+        <article class="pack" data-tilt>
           <div class="pack-top">
             <span class="pack-name">Starter</span>
             <span class="pack-tag">1 page</span>
@@ -383,11 +446,11 @@
             <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Speed optimization &amp; clean SEO</li>
             <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Hosting setup &amp; domain connection</li>
           </ul>
-          <a class="btn btn-ghost" data-market="fiverr" href="https://www.fiverr.com/s/GPPQm9q" target="_blank" rel="noopener noreferrer">Order Starter</a>
+          <a class="btn btn-dark" data-market="fiverr" data-magnetic href="https://www.fiverr.com/s/GPPQm9q" target="_blank" rel="noopener noreferrer">Order Starter</a>
           <p class="pack-foot">Most independent businesses start here</p>
         </article>
 
-        <article class="pack feat" data-rv>
+        <article class="pack feat" data-tilt>
           <div class="pack-top">
             <span class="pack-name">Growth</span>
             <span class="pack-tag">Most chosen</span>
@@ -402,11 +465,11 @@
             <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Speed optimization &amp; mobile testing</li>
             <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Hosting setup &amp; domain launch</li>
           </ul>
-          <a class="btn btn-grad" data-market="fiverr" href="https://www.fiverr.com/s/GPPQm9q" target="_blank" rel="noopener noreferrer">Order Growth</a>
+          <a class="btn btn-gold" data-market="fiverr" data-magnetic href="https://www.fiverr.com/s/GPPQm9q" target="_blank" rel="noopener noreferrer">Order Growth</a>
           <p class="pack-foot">Best value for growing teams</p>
         </article>
 
-        <article class="pack" data-rv>
+        <article class="pack" data-tilt>
           <div class="pack-top">
             <span class="pack-name">Signature</span>
             <span class="pack-tag">6 pages</span>
@@ -421,115 +484,45 @@
             <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Online store or booking flow</li>
             <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Full source handover</li>
           </ul>
-          <a class="btn btn-ghost" data-market="fiverr" href="https://www.fiverr.com/s/GPPQm9q" target="_blank" rel="noopener noreferrer">Order Signature</a>
+          <a class="btn btn-dark" data-market="fiverr" data-magnetic href="https://www.fiverr.com/s/GPPQm9q" target="_blank" rel="noopener noreferrer">Order Signature</a>
           <p class="pack-foot">For established brands</p>
         </article>
       </div>
 
-      <p class="pack-fine" data-rv>Not sure which fits? <a href="/contact">Message us directly</a> and we'll give you an honest recommendation.</p>
-    </div>
-  </section>
-
-  <!-- ================= CONVICTIONS ================= -->
-  <section class="sec">
-    <div class="wrap">
-      <span class="sec-label" data-rv>The studio notebook</span>
-      <h2 data-rv>Three working convictions.</h2>
-      <p class="sub" data-rv>Why we build by hand, test on real physical hardware, and reject monthly builder rents.</p>
-      <div class="conv">
-        <article class="conv-item" data-rv>
-          <span class="conv-num">01 · TYPOGRAPHY</span>
-          <h3>Type sets the room temperature.</h3>
-          <p>Before a visitor reads a single sentence, the typeface pairing, line-length and optical spacing communicate whether your business is calm and established or rushed and unpolished.</p>
-        </article>
-        <article class="conv-item" data-rv>
-          <span class="conv-num">02 · PERFORMANCE</span>
-          <h3>Speed is quiet respect.</h3>
-          <p>Nobody wants to wait four seconds for a café menu to crawl onto their screen while tracking scripts fire in the background. We hand-code lean HTML and CSS with zero framework bloat.</p>
-        </article>
-        <article class="conv-item" data-rv>
-          <span class="conv-num">03 · INDEPENDENCE</span>
-          <h3>Zero monthly builder rent.</h3>
-          <p>You shouldn't pay a perpetual subscription or fear platform price hikes just to keep your own front door open. Every line of source, layout and asset is handed over in full.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= DEMOS ================= -->
-  <section class="sec" id="work">
-    <div class="wrap">
-      <span class="sec-label" data-rv>Concept demonstrations</span>
-      <h2 data-rv>See what each package builds.</h2>
-      <p class="sub" data-rv>
-        Fictional concept sites built by AS Studio to demonstrate real working package
-        implementations. Open one on your phone and browse as your customers would.
-      </p>
-      <div class="demos">
-        <a class="demo-card" href="demos/mitti.html" data-rv>
-          <span class="tag">Starter · <span data-price-tag="starter">$95</span></span>
-          <h2 class="demo-title">Mitti Café</h2>
-          <p>Café &amp; specialty roastery · Live hours &amp; INR menu</p>
-          <span class="go">View concept
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </span>
-        </a>
-        <a class="demo-card" href="demos/rao.html" data-rv>
-          <span class="tag">Starter · <span data-price-tag="starter">$95</span></span>
-          <h2 class="demo-title">Rao &amp; Partners</h2>
-          <p>Boutique legal counsel · Practice areas &amp; consultation slots</p>
-          <span class="go">View concept
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </span>
-        </a>
-        <a class="demo-card" href="demos/vitalcare.html" data-rv>
-          <span class="tag">Growth · <span data-price-tag="growth">$275</span></span>
-          <h2 class="demo-title">VitalCare Clinic</h2>
-          <p>Multispecialty healthcare · Departments, roster &amp; booking</p>
-          <span class="go">View concept
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </span>
-        </a>
-        <a class="demo-card" href="demos/atelier.html" data-rv>
-          <span class="tag">Signature · <span data-price-tag="signature">$600</span></span>
-          <h2 class="demo-title">Atelier North</h2>
-          <p>Home decor store · Cart drawer, swatches &amp; checkout</p>
-          <span class="go">View concept
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </span>
-        </a>
-      </div>
+      <p class="pack-fine">Not sure which fits? <a href="/contact">Message us directly</a> and we'll give you an honest recommendation.</p>
     </div>
   </section>
 
   <!-- ================= PROCESS ================= -->
   <section class="sec" id="process">
     <div class="wrap">
-      <span class="sec-label" data-rv>Workflow</span>
-      <h2 data-rv>Clear milestones. No guesswork.</h2>
-      <p class="sub" data-rv>How an initial conversation becomes a published, high-performing website — without delays or scope confusion.</p>
+      <div class="sec-head">
+        <span class="sec-label">Workflow</span>
+        <h2>Clear milestones. <span class="serif-italic">Zero</span> guesswork.</h2>
+        <p class="lead">How an initial conversation becomes a published, high-performing website — without delays or scope confusion.</p>
+      </div>
       <div class="steps">
-        <article class="step" data-rv>
+        <article class="step" data-tilt>
           <span class="step-tag">01 · Discovery</span>
           <h3>10-minute brief</h3>
           <p>You tell us what your business does, who your clients are, and what the site must drive. We agree scope, deliverables and an exact date before any work starts.</p>
           <span class="step-when">Day 1</span>
         </article>
-        <article class="step" data-rv>
+        <article class="step" data-tilt>
           <span class="step-tag">02 · Direction</span>
-          <h3>Interactive mobile preview</h3>
+          <h3>Mobile-first preview</h3>
           <p>Before writing production code we calibrate tone, typography and layout on a real phone viewport, so you avoid costly late redesigns.</p>
           <span class="step-when">Days 2–3</span>
         </article>
-        <article class="step" data-rv>
+        <article class="step" data-tilt>
           <span class="step-tag">03 · Build</span>
           <h3>Hand-coded assembly</h3>
           <p>Semantic, lean HTML and CSS written from scratch with zero framework overhead, then tested on physical iOS and Android hardware.</p>
           <span class="step-when">Days 4–5</span>
         </article>
-        <article class="step" data-rv>
+        <article class="step" data-tilt>
           <span class="step-tag">04 · Delivery</span>
-          <h3>Handover &amp; live launch</h3>
+          <h3>Handover &amp; launch</h3>
           <p>We configure your domain, set up hosting and deliver clean source files into your ownership — backed by 30 days of included fixes.</p>
           <span class="step-when">Days 6–7</span>
         </article>
@@ -538,11 +531,13 @@
   </section>
 
   <!-- ================= FAQ ================= -->
-  <section class="sec" id="faq">
+  <section class="sec sec-white" id="faq">
     <div class="wrap">
-      <span class="sec-label" data-rv>Clarity</span>
-      <h2 data-rv>Straight answers.</h2>
-      <div class="faq" data-rv>
+      <div class="sec-head">
+        <span class="sec-label">Clarity</span>
+        <h2>Straight answers.</h2>
+      </div>
+      <div class="faq">
         <details>
           <summary>Is $95 a real price for a real website?</summary>
           <p>Yes. Starter is one focused page, built to the exact same standard as our larger packages. It is smaller in scope, not cheaper in craft. Most independent businesses that need to be found, trusted and contacted start here.</p>
@@ -567,10 +562,6 @@
           <summary>Why order through Fiverr, Upwork or direct?</summary>
           <p>Fiverr and Upwork both hold your payment in escrow until you approve the delivered work. If you prefer working directly we also accept bank or UPI agreements, and you can message us on Telegram first.</p>
         </details>
-        <details>
-          <summary>How do we get started?</summary>
-          <p>Send a short brief describing what your business does and what you want the site to accomplish. We review every brief personally and reply within one business day with a clear plan and timeline.</p>
-        </details>
       </div>
     </div>
   </section>
@@ -578,16 +569,16 @@
   <!-- ================= CTA ================= -->
   <section class="sec" id="contact">
     <div class="wrap">
-      <div class="cta" data-rv>
+      <div class="cta">
         <span class="pill" data-status-pill data-status="open"><i aria-hidden="true"></i><span>Accepting 2 new projects this month</span></span>
-        <h2>Ready to build a website that looks established?</h2>
+        <h2>Ready to build a website that looks <span class="serif-italic">established</span>?</h2>
         <p>Tell us what you are building. Every note is read personally by the designer, and you will receive an honest proposal within one business day.</p>
         <div class="hero-actions">
-          <a class="btn btn-grad" href="/contact">
+          <a class="btn btn-light" data-magnetic href="/contact">
             Send a project brief
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>
-          <a class="btn btn-ghost" href="https://t.me/AS_Studio_official01" target="_blank" rel="noopener noreferrer">Chat on Telegram</a>
+          <a class="btn btn-gold" data-magnetic href="https://t.me/AS_Studio_official01" target="_blank" rel="noopener noreferrer">Chat on Telegram</a>
         </div>
         <p class="cta-note">Payment protected through escrow · 100% source code ownership · 30 days of fixes</p>
       </div>
@@ -602,8 +593,8 @@
       <div class="foot-brand">
         <a href="/" class="brand" aria-label="AS Studio — home">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M5 20V11a7 7 0 0 1 14 0v9" stroke="#060b1f" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M9 20v-8a3 3 0 0 1 6 0v8z" fill="#b98a50"/>
+            <path d="M5 20V11a7 7 0 0 1 14 0v9" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M9 20v-8a3 3 0 0 1 6 0v8z" fill="#c6934b"/>
           </svg>
           AS Studio
         </a>
@@ -641,7 +632,7 @@
   </div>
 </footer>
 
-<script src="/js/site.js?v=2"></script>
+<script src="/js/site.js?v=5"></script>
 
 </body>
 </html>

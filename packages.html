@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Packages & Pricing | AS Studio</title>
 <meta name="description" content="Three fixed-price website packages from $95. Starter, Growth and Signature — hand-coded, phone-first, with 100% file ownership.">
-<meta name="theme-color" content="#060b1f">
+<meta name="theme-color" content="#080a10">
 <link rel="canonical" href="https://as-studio-delta.vercel.app/packages">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website">
@@ -20,8 +20,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="/css/site.css">
-<script src="/js/boot.js"></script>
+<link rel="stylesheet" href="/css/site.css?v=5">
+<script src="/js/boot.js?v=5"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -30,12 +30,13 @@
   <div class="wrap nav-in">
     <a href="/" class="brand" aria-label="AS Studio — home">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M5 20V11a7 7 0 0 1 14 0v9" stroke="#060b1f" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M9 20v-8a3 3 0 0 1 6 0v8z" fill="#b98a50"/>
+        <path d="M5 20V11a7 7 0 0 1 14 0v9" stroke="#0b0f19" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M9 20v-8a3 3 0 0 1 6 0v8z" fill="#2563eb"/>
       </svg>
       AS Studio
     </a>
     <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="/">Home</a>
       <a href="/packages" aria-current="page">Packages</a>
       <a href="/work">Work</a>
       <a href="/about">About</a>
@@ -43,7 +44,7 @@
       <a href="/contact">Contact</a>
     </nav>
     <div class="nav-cta">
-      <a class="btn btn-dark btn-sm" href="/packages">See packages</a>
+      <a class="btn btn-dark btn-sm" href="/contact">Start a project</a>
       <button class="menu-btn" id="menuBtn" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
         <span aria-hidden="true"></span>
       </button>
@@ -60,9 +61,9 @@
     </div>
   </section>
 
-  <section class="sec" style="padding-top:0">
+  <section class="sec sec-white">
     <div class="wrap">
-      <div class="packs">
+      <div class="packs" style="margin-top:0">
         <article class="pack">
           <div class="pack-top"><span class="pack-name">Starter</span><span class="pack-tag">1 page</span></div>
           <div class="price"><span data-price="starter">$95</span><small>USD</small></div>
@@ -76,7 +77,7 @@
             <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Hosting setup &amp; domain connection</li>
             <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Social media &amp; contact links</li>
           </ul>
-          <a class="btn btn-ghost" data-market="fiverr" href="https://www.fiverr.com/s/GPPQm9q" target="_blank" rel="noopener noreferrer">Order Starter</a>
+          <a class="btn btn-dark" data-market="fiverr" href="https://www.fiverr.com/s/GPPQm9q" target="_blank" rel="noopener noreferrer">Order Starter</a>
           <a class="btn btn-ghost" style="margin-top:8px" href="/contact?package=starter">Get a quote</a>
         </article>
 
@@ -93,8 +94,8 @@
             <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Hosting setup &amp; domain launch</li>
             <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Social links &amp; enquiry routing</li>
           </ul>
-          <a class="btn btn-grad" data-market="fiverr" href="https://www.fiverr.com/s/GPPQm9q" target="_blank" rel="noopener noreferrer">Order Growth</a>
-          <a class="btn btn-ghost" style="margin-top:8px" href="/contact?package=growth">Get a quote</a>
+          <a class="btn btn-blue" data-market="fiverr" href="https://www.fiverr.com/s/GPPQm9q" target="_blank" rel="noopener noreferrer">Order Growth</a>
+          <a class="btn btn-outline-dark" style="margin-top:8px" href="/contact?package=growth">Get a quote</a>
         </article>
 
         <article class="pack">
@@ -110,7 +111,7 @@
             <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Opt-in form + autoresponder</li>
             <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Speed tuning &amp; full source handover</li>
           </ul>
-          <a class="btn btn-ghost" data-market="fiverr" href="https://www.fiverr.com/s/GPPQm9q" target="_blank" rel="noopener noreferrer">Order Signature</a>
+          <a class="btn btn-dark" data-market="fiverr" href="https://www.fiverr.com/s/GPPQm9q" target="_blank" rel="noopener noreferrer">Order Signature</a>
           <a class="btn btn-ghost" style="margin-top:8px" href="/contact?package=signature">Get a quote</a>
         </article>
       </div>
@@ -146,12 +147,12 @@
   <section class="sec">
     <div class="wrap">
       <div class="cta">
-        <span class="pill"><i aria-hidden="true"></i><span>Accepting 2 new projects this month</span></span>
+        <span class="pill" data-status-pill data-status="open"><i aria-hidden="true"></i><span>Accepting 2 new projects this month</span></span>
         <h2>Ready to pick a size?</h2>
         <p>Send a short brief describing your business and what the site must accomplish. We reply within one business day.</p>
         <div class="hero-actions">
-          <a class="btn btn-grad" href="/contact">Send a project brief</a>
-          <a class="btn btn-ghost" href="https://t.me/AS_Studio_official01" target="_blank" rel="noopener noreferrer">Chat on Telegram</a>
+          <a class="btn btn-light" href="/contact">Send a project brief</a>
+          <a class="btn btn-blue" href="https://t.me/AS_Studio_official01" target="_blank" rel="noopener noreferrer">Chat on Telegram</a>
         </div>
       </div>
     </div>
@@ -164,8 +165,8 @@
       <div class="foot-brand">
         <a href="/" class="brand" aria-label="AS Studio — home">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M5 20V11a7 7 0 0 1 14 0v9" stroke="#060b1f" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M9 20v-8a3 3 0 0 1 6 0v8z" fill="#b98a50"/>
+            <path d="M5 20V11a7 7 0 0 1 14 0v9" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M9 20v-8a3 3 0 0 1 6 0v8z" fill="#3b82f6"/>
           </svg>
           AS Studio
         </a>
@@ -202,6 +203,6 @@
     </div>
   </div>
 </footer>
-<script src="/js/site.js"></script>
+<script src="/js/site.js?v=5"></script>
 </body>
 </html>
