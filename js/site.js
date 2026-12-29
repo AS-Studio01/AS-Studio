@@ -158,18 +158,18 @@
         '  float diff2 = max(dot(N, L2), 0.0);' +
         '  vec3 H1 = normalize(L1 + V);' +
         '  vec3 H2 = normalize(L2 + V);' +
-        '  float spec1 = pow(max(dot(N, H1), 0.0), 42.0);' +
-        '  float spec2 = pow(max(dot(N, H2), 0.0), 26.0);' +
-        '  float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.4);' +
-        '  vec3 base = vec3(0.05, 0.08, 0.15);' +
-        '  vec3 ice = vec3(0.22, 0.74, 0.97);' +
-        '  vec3 cobalt = vec3(0.18, 0.42, 0.98);' +
-        '  vec3 gold = vec3(0.84, 0.62, 0.30);' +
-        '  vec3 col = base + mix(cobalt, ice, 0.45) * diff1 * 0.65 + gold * diff2 * 0.48;' +
-        '  col += vec3(0.95, 0.98, 1.0) * spec1 * 0.85;' +
-        '  col += gold * spec2 * 0.65;' +
-        '  col += mix(ice, gold, 0.35 + 0.35 * sin(uTime * 0.7 + uScroll * 4.0)) * fresnel * 0.95;' +
-        '  gl_FragColor = vec4(col, 0.92);' +
+        '  float spec1 = pow(max(dot(N, H1), 0.0), 36.0);' +
+        '  float spec2 = pow(max(dot(N, H2), 0.0), 22.0);' +
+        '  float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.2);' +
+        '  vec3 pearl = vec3(0.84, 0.88, 0.96);' +
+        '  vec3 cobalt = vec3(0.16, 0.40, 0.92);' +
+        '  vec3 gold = vec3(0.80, 0.58, 0.28);' +
+        '  vec3 col = mix(pearl, cobalt * 0.85, 0.22 + diff1 * 0.32);' +
+        '  col = mix(col, gold, diff2 * 0.25);' +
+        '  col += vec3(1.0) * spec1 * 0.55;' +
+        '  col += gold * spec2 * 0.35;' +
+        '  col += mix(cobalt, gold, 0.4 + 0.4 * sin(uTime * 0.7 + uScroll * 4.0)) * fresnel * 0.38;' +
+        '  gl_FragColor = vec4(col, 0.58);' +
         '}';
 
       var pVsSrc =
@@ -185,7 +185,7 @@
         'void main(){' +
         '  vec2 c = gl_PointCoord - vec2(0.5);' +
         '  if(dot(c, c) > 0.25) discard;' +
-        '  gl_FragColor = vec4(0.58, 0.82, 0.98, 0.65);' +
+        '  gl_FragColor = vec4(0.15, 0.39, 0.92, 0.34);' +
         '}';
 
       function compile(type, src) {
